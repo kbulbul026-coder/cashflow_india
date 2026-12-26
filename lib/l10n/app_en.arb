@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "appTitle": "Cashflow India",
+  "switchLanguage": "हिंदी",
+  "currentTurn": "Current Turn",
+  "nextTurn": "Next Turn",
+  "ratRace": "Rat Race",
+  "fastTrack": "Fast Track",
+  "incomeStatement": "Income Statement",
+  "balanceSheet": "Balance Sheet",
+  "salary": "Salary",
+  "passiveIncome": "Passive Income",
+  "totalExpenses": "Total Expenses",
+  "monthlyCashFlow": "Monthly Cash Flow",
+  "assets": "Assets",
+  "liabilities": "Liabilities",
+  "netWorth": "Net Worth",
+  "escapeReady": "Ready for Fast Track (100x Passive Income)",
+  "currencyCode": "INR"
+}

@@ -1,0 +1,20 @@
+{
+  "@@locale": "hi",
+  "appTitle": "कैशफ्लो इंडिया",
+  "switchLanguage": "EN",
+  "currentTurn": "वर्तमान बारी",
+  "nextTurn": "अगली बारी",
+  "ratRace": "चूहा दौड़",
+  "fastTrack": "फास्ट ट्रैक",
+  "incomeStatement": "आय विवरण",
+  "balanceSheet": "बैलेंस शीट",
+  "salary": "वेतन",
+  "passiveIncome": "निष्क्रिय आय",
+  "totalExpenses": "कुल खर्च",
+  "monthlyCashFlow": "मासिक नकदी प्रवाह",
+  "assets": "संपत्तियां",
+  "liabilities": "देनदारियां",
+  "netWorth": "कुल संपत्ति",
+  "escapeReady": "फास्ट ट्रैक के लिए तैयार (100x निष्क्रिय आय)",
+  "currencyCode": "INR"
+}
