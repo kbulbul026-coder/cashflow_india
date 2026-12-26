@@ -1,45 +1,127 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:cashflow_india/features/game/domain/entities/deal_card.dart';
 import 'package:cashflow_india/features/game/domain/entities/player.dart';
+import 'package:cashflow_india/features/game/domain/services/dice_roller.dart';
 import 'package:cashflow_india/features/game/presentation/bloc/game_bloc.dart';
 import 'package:cashflow_india/features/game/presentation/bloc/game_event.dart';
 import 'package:cashflow_india/features/game/presentation/bloc/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _FixedDiceRoller implements DiceRoller {
+  _FixedDiceRoller(this.values);
+
+  final List<int> values;
+  int _index = 0;
+
+  @override
+  int rollDie() {
+    final value = values[_index % values.length];
+    _index++;
+    return value;
+  }
+}
+
 void main() {
-  group('GameBloc', () {
+  group('GameBloc Lobby', () {
     blocTest<GameBloc, GameState>(
-      'rotates active player and increments turn number after full round',
+      'allows 2 to 6 players and starts game cleanly',
       build: GameBloc.new,
-      act: (bloc) => bloc
-        ..add(const GameTurnEnded())
-        ..add(const GameTurnEnded()),
-      expect: () => [
-        isA<GameState>()
-            .having((s) => s.activePlayerIndex, 'activePlayerIndex', 1)
-            .having((s) => s.turnNumber, 'turnNumber', 1),
-        isA<GameState>()
-            .having((s) => s.activePlayerIndex, 'activePlayerIndex', 0)
-            .having((s) => s.turnNumber, 'turnNumber', 2),
-      ],
+      act: (bloc) {
+        for (var i = 0; i < 6; i++) {
+          bloc.add(const LobbyPlayerAdded());
+        }
+        bloc.add(const LobbyPlayerRemoved(5));
+        bloc.add(const GameStarted());
+      },
+      verify: (bloc) {
+        expect(bloc.state.phase, GamePhase.playing);
+        expect(bloc.state.players.length, 5);
+      },
+    );
+  });
+
+  group('GameBloc Gameplay', () {
+    blocTest<GameBloc, GameState>(
+      'rolls onto Opportunity, verifies bookkeeping, and confirms Small Deal',
+      build: () => GameBloc(diceRoller: _FixedDiceRoller(<int>[2])),
+      act: (bloc) async {
+        bloc
+          ..add(const GameStarted())
+          ..add(const GameDiceRolled())
+          ..add(const GameDealTypeSelected(DealSize.small))
+          ..add(const GameDealReviewStarted());
+        await Future<void>.delayed(Duration.zero);
+        final pending = bloc.state.pendingAction! as BookkeepingPending;
+        final expectedCashFlow = pending.projectedPlayer.statement.monthlyCashFlow;
+        bloc
+          ..add(GameBookkeepingVerified(expectedCashFlow + 100))
+          ..add(GameBookkeepingVerified(expectedCashFlow))
+          ..add(const GamePendingConfirmed());
+      },
+      verify: (bloc) {
+        final p1 = bloc.state.players.first;
+        expect(p1.boardPosition, 2);
+        expect(p1.balanceSheet.assets.length, 1);
+        expect(p1.statement.passiveIncome, 2500);
+        expect(bloc.state.pendingAction, isNull);
+      },
     );
 
     blocTest<GameBloc, GameState>(
-      'moves player to Fast Track when passive income exceeds expenses',
+      'collects Paycheck when landing on or passing index 5',
+      build: () => GameBloc(diceRoller: _FixedDiceRoller(<int>[5])),
+      act: (bloc) => bloc
+        ..add(const GameStarted())
+        ..add(const GameDiceRolled()),
+      verify: (bloc) {
+        final p1 = bloc.state.players.first;
+        expect(p1.boardPosition, 5);
+        expect(p1.cashOnHand, 80000 + p1.statement.monthlyCashFlow);
+        expect(bloc.state.lastNotice?.messageKey, 'paycheckCollected');
+      },
+    );
+
+    blocTest<GameBloc, GameState>(
+      'grants 2 dice after Charity donation and decrements charity turns',
+      build: () => GameBloc(diceRoller: _FixedDiceRoller(<int>[3, 4, 2])),
+      act: (bloc) {
+        bloc
+          ..add(const GameStarted())
+          ..add(const GameDiceRolled()) // lands on 3 (Charity)
+          ..add(const GamePendingConfirmed()) // donate 10%
+          ..add(const GameTurnEnded())
+          ..add(const GameDiceRolled()) // p2 turn
+          ..add(const GamePendingDeclined())
+          ..add(const GameTurnEnded())
+          ..add(const GameDiceRolled(diceCount: 2)); // p1 rolls 2 dice
+      },
+      verify: (bloc) {
+        final p1 = bloc.state.players.first;
+        expect(p1.charityTurnsRemaining, 2);
+        expect(bloc.state.lastDiceValues.length, 2);
+      },
+    );
+
+    blocTest<GameBloc, GameState>(
+      'rotates turns and transitions player to Fast Track when passive > expenses',
       build: GameBloc.new,
-      act: (bloc) => bloc.add(
-        const GamePlayerStatementUpdated(
-          playerId: 'p1',
-          passiveIncome: 70000,
-          totalExpenses: 62000,
-        ),
-      ),
-      expect: () => [
-        isA<GameState>().having(
-          (s) => s.players.first.track,
-          'first player track',
-          TrackType.fastTrack,
-        ),
-      ],
+      act: (bloc) => bloc
+        ..add(const GameStarted())
+        ..add(
+          const GamePlayerStatementUpdated(
+            playerId: 'p1',
+            passiveIncome: 120000,
+            totalExpensesOverride: 90000,
+          ),
+        )
+        ..add(const GameTurnEnded())
+        ..add(const GameTurnEnded()),
+      verify: (bloc) {
+        expect(bloc.state.players.first.track, TrackType.fastTrack);
+        expect(bloc.state.players.first.fastTrackCashFlowDay, 12000000);
+        expect(bloc.state.activePlayerIndex, 0);
+        expect(bloc.state.turnNumber, 2);
+      },
     );
   });
 }

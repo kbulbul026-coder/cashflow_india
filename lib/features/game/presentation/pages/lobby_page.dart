@@ -1,0 +1,226 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../core/localization/l10n_keys.dart';
+import '../../../../core/localization/locale_cubit.dart';
+import '../../../../core/utils/inr_formatter.dart';
+import '../../../../l10n/generated/app_localizations.dart';
+import '../../data/game_catalog.dart';
+import '../bloc/game_bloc.dart';
+import '../bloc/game_event.dart';
+import '../bloc/game_state.dart';
+
+class LobbyPage extends StatelessWidget {
+  const LobbyPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<GameBloc>();
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.appTitle),
+        actions: [
+          TextButton(
+            key: const Key('language_toggle_button'),
+            onPressed: () => context.read<LocaleCubit>().toggleLocale(),
+            child: Text(l10n.switchLanguage),
+          ),
+        ],
+      ),
+      body: BlocBuilder<GameBloc, GameState>(
+        builder: (context, state) {
+          final drafts = state.lobbyDrafts;
+          return Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    Text(
+                      l10n.lobbyTitle,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.lobbySubtitle,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 16),
+                    for (var i = 0; i < drafts.length; i++)
+                      _PlayerDraftCard(
+                        index: i,
+                        draft: drafts[i],
+                        canRemove: drafts.length > 2,
+                      ),
+                    if (drafts.length < 6)
+                      OutlinedButton.icon(
+                        key: const Key('add_player_button'),
+                        onPressed: () => bloc.add(const LobbyPlayerAdded()),
+                        icon: const Icon(Icons.person_add_alt_1),
+                        label: Text(l10n.addPlayer),
+                      ),
+                  ],
+                ),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      key: const Key('start_game_button'),
+                      onPressed: () => bloc.add(const GameStarted()),
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(l10n.startGame),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PlayerDraftCard extends StatelessWidget {
+  const _PlayerDraftCard({
+    required this.index,
+    required this.draft,
+    required this.canRemove,
+  });
+
+  final int index;
+  final LobbyPlayerDraft draft;
+  final bool canRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bloc = context.read<GameBloc>();
+    final selectedProf = GameCatalog.professions.firstWhere(
+      (p) => p.id == draft.professionId,
+      orElse: () => GameCatalog.professions.first,
+    );
+    final statement = selectedProf.toInitialStatement();
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    key: Key('player_name_$index'),
+                    initialValue: draft.name,
+                    decoration: InputDecoration(
+                      labelText: '${l10n.playerName} ${index + 1}',
+                      isDense: true,
+                    ),
+                    onChanged: (value) => bloc.add(
+                      LobbyPlayerUpdated(index: index, name: value),
+                    ),
+                  ),
+                ),
+                if (canRemove)
+                  IconButton(
+                    tooltip: l10n.removePlayer,
+                    onPressed: () => bloc.add(LobbyPlayerRemoved(index)),
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(l10n.tokenColor, style: Theme.of(context).textTheme.labelSmall),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final colorVal in GameCatalog.tokenColorValues)
+                  GestureDetector(
+                    onTap: () => bloc.add(
+                      LobbyPlayerUpdated(index: index, colorValue: colorVal),
+                    ),
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: Color(colorVal),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: draft.colorValue == colorVal
+                              ? Colors.black
+                              : Colors.transparent,
+                          width: 2.5,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: draft.professionId,
+              decoration: InputDecoration(
+                labelText: l10n.profession,
+                isDense: true,
+              ),
+              items: [
+                for (final prof in GameCatalog.professions)
+                  DropdownMenuItem<String>(
+                    value: prof.id,
+                    child: Text(
+                      '${resolveL10nKey(l10n, prof.titleKey)} (${formatInr(prof.salary)})',
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  bloc.add(
+                    LobbyPlayerUpdated(index: index, professionId: value),
+                  );
+                }
+              },
+            ),
+            const SizedBox(height: 6),
+            Text(
+              '${l10n.initialSavings}: ${formatInr(selectedProf.initialSavings)} • '
+              '${l10n.monthlyCashFlow}: ${formatInr(statement.monthlyCashFlow)} • '
+              '${l10n.perChild}: ${formatInr(selectedProf.perChildExpense)}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              initialValue: draft.dreamId,
+              decoration: InputDecoration(
+                labelText: l10n.dream,
+                isDense: true,
+              ),
+              items: [
+                for (final dream in GameCatalog.dreams)
+                  DropdownMenuItem<String>(
+                    value: dream.id,
+                    child: Text(
+                      '${resolveL10nKey(l10n, dream.titleKey)} (${formatInr(dream.cost)})',
+                    ),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  bloc.add(LobbyPlayerUpdated(index: index, dreamId: value));
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
