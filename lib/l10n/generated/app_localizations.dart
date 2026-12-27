@@ -221,7 +221,7 @@ abstract class AppLocalizations {
   /// No description provided for @lobbySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Configure 2 to 6 players in Indian Rupees (₹)'**
+  /// **'Configure 1 to 6 players in Indian Rupees (₹)'**
   String get lobbySubtitle;
 
   /// No description provided for @addPlayer.
@@ -1267,6 +1267,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bank loan taken'**
   String get loanTakenNotice;
+
+  /// No description provided for @playersStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Players & Turn Order'**
+  String get playersStatusTitle;
+
+  /// No description provided for @currentTurnBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Turn'**
+  String get currentTurnBadge;
+
+  /// No description provided for @newGame.
+  ///
+  /// In en, this message translates to:
+  /// **'New Game'**
+  String get newGame;
+
+  /// No description provided for @newGameConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start New Game?'**
+  String get newGameConfirmTitle;
+
+  /// No description provided for @newGameConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a new game? Current progress will be lost.'**
+  String get newGameConfirmMessage;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @soloMode.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Player (Solo)'**
+  String get soloMode;
+
+  /// No description provided for @multiplayerMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass & Play (2–6)'**
+  String get multiplayerMode;
 }
 
 class _AppLocalizationsDelegate

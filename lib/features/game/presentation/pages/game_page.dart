@@ -11,9 +11,23 @@ import '../bloc/game_state.dart';
 import '../widgets/animated_board_view.dart';
 import '../widgets/card_action_dialog.dart';
 import '../widgets/financial_statement_sheet.dart';
+import '../widgets/players_status_dialog.dart';
 
 class GamePage extends StatelessWidget {
   const GamePage({super.key});
+
+  void _openPlayersStatusDialog(BuildContext context, GameState state) {
+    final bloc = context.read<GameBloc>();
+    showDialog<void>(
+      context: context,
+      builder: (_) => PlayersStatusDialog(
+        players: state.players,
+        activePlayerIndex: state.activePlayerIndex,
+        onInspectPlayer: (player) => _openStatementSheet(context, player),
+        onConfirmNewGame: () => bloc.add(const GameReturnedToLobby()),
+      ),
+    );
+  }
 
   void _openStatementSheet(BuildContext context, Player player) {
     final bloc = context.read<GameBloc>();
@@ -57,8 +71,9 @@ class GamePage extends StatelessWidget {
             title: Text(l10n.appTitle),
             actions: [
               IconButton(
-                tooltip: l10n.backToLobby,
-                onPressed: () => bloc.add(const GameReturnedToLobby()),
+                key: const Key('players_status_button'),
+                tooltip: l10n.playersStatusTitle,
+                onPressed: () => _openPlayersStatusDialog(context, state),
                 icon: const Icon(Icons.group_outlined),
               ),
               TextButton(

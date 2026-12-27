@@ -20,7 +20,7 @@
   "escapeReady": "Ready for Fast Track (100x Passive Income)",
   "currencyCode": "INR",
   "lobbyTitle": "Pass & Play Lobby",
-  "lobbySubtitle": "Configure 2 to 6 players in Indian Rupees (₹)",
+  "lobbySubtitle": "Configure 1 to 6 players in Indian Rupees (₹)",
   "addPlayer": "Add Player",
   "removePlayer": "Remove",
   "startGame": "Start Game",
@@ -194,5 +194,14 @@
   "ftFintechStakeDesc": "Merchant payments platform scaling nationwide.",
   "ftSolarParkTitle": "Gujarat Solar Park",
   "ftSolarParkDesc": "Utility-scale renewable power generation asset.",
-  "loanTakenNotice": "Bank loan taken"
+  "loanTakenNotice": "Bank loan taken",
+  "playersStatusTitle": "Players & Turn Order",
+  "currentTurnBadge": "Current Turn",
+  "newGame": "New Game",
+  "newGameConfirmTitle": "Start New Game?",
+  "newGameConfirmMessage": "Start a new game? Current progress will be lost.",
+  "cancel": "Cancel",
+  "close": "Close",
+  "soloMode": "1 Player (Solo)",
+  "multiplayerMode": "Pass & Play (2–6)"
 }

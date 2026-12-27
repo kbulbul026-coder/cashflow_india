@@ -20,7 +20,7 @@
   "escapeReady": "फास्ट ट्रैक के लिए तैयार (100x निष्क्रिय आय)",
   "currencyCode": "INR",
   "lobbyTitle": "पास एंड प्ले लॉबी",
-  "lobbySubtitle": "भारतीय रुपये (₹) में 2 से 6 खिलाड़ी सेट करें",
+  "lobbySubtitle": "भारतीय रुपये (₹) में 1 से 6 खिलाड़ी सेट करें",
   "addPlayer": "खिलाड़ी जोड़ें",
   "removePlayer": "हटाएं",
   "startGame": "खेल शुरू करें",
@@ -194,5 +194,14 @@
   "ftFintechStakeDesc": "देशभर में बढ़ता मर्चेंट पेमेंट प्लेटफॉर्म।",
   "ftSolarParkTitle": "गुजरात सोलर पार्क",
   "ftSolarParkDesc": "यूटिलिटी-स्केल नवीकरणीय ऊर्जा प्रोजेक्ट।",
-  "loanTakenNotice": "बैंक लोन लिया गया"
+  "loanTakenNotice": "बैंक लोन लिया गया",
+  "playersStatusTitle": "खिलाड़ी और बारी क्रम",
+  "currentTurnBadge": "वर्तमान बारी",
+  "newGame": "नया खेल",
+  "newGameConfirmTitle": "नया खेल शुरू करें?",
+  "newGameConfirmMessage": "क्या आप नया खेल शुरू करना चाहते हैं? वर्तमान प्रगति खो जाएगी।",
+  "cancel": "रद्द करें",
+  "close": "बंद करें",
+  "soloMode": "1 खिलाड़ी (एकल)",
+  "multiplayerMode": "पास एंड प्ले (2–6)"
 }

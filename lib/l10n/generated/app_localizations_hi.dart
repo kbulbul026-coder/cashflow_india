@@ -70,7 +70,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get lobbyTitle => 'पास एंड प्ले लॉबी';
 
   @override
-  String get lobbySubtitle => 'भारतीय रुपये (₹) में 2 से 6 खिलाड़ी सेट करें';
+  String get lobbySubtitle => 'भारतीय रुपये (₹) में 1 से 6 खिलाड़ी सेट करें';
 
   @override
   String get addPlayer => 'खिलाड़ी जोड़ें';
@@ -604,4 +604,32 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get loanTakenNotice => 'बैंक लोन लिया गया';
+
+  @override
+  String get playersStatusTitle => 'खिलाड़ी और बारी क्रम';
+
+  @override
+  String get currentTurnBadge => 'वर्तमान बारी';
+
+  @override
+  String get newGame => 'नया खेल';
+
+  @override
+  String get newGameConfirmTitle => 'नया खेल शुरू करें?';
+
+  @override
+  String get newGameConfirmMessage =>
+      'क्या आप नया खेल शुरू करना चाहते हैं? वर्तमान प्रगति खो जाएगी।';
+
+  @override
+  String get cancel => 'रद्द करें';
+
+  @override
+  String get close => 'बंद करें';
+
+  @override
+  String get soloMode => '1 खिलाड़ी (एकल)';
+
+  @override
+  String get multiplayerMode => 'पास एंड प्ले (2–6)';
 }

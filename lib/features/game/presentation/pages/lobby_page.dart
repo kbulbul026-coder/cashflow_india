@@ -47,12 +47,32 @@ class LobbyPage extends StatelessWidget {
                       l10n.lobbySubtitle,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
+                    const SizedBox(height: 12),
+                    SegmentedButton<bool>(
+                      key: const Key('lobby_mode_toggle'),
+                      segments: [
+                        ButtonSegment<bool>(
+                          value: true,
+                          icon: const Icon(Icons.person),
+                          label: Text(l10n.soloMode),
+                        ),
+                        ButtonSegment<bool>(
+                          value: false,
+                          icon: const Icon(Icons.group),
+                          label: Text(l10n.multiplayerMode),
+                        ),
+                      ],
+                      selected: <bool>{drafts.length == 1},
+                      onSelectionChanged: (selection) => bloc.add(
+                        LobbyModeSelected(isSolo: selection.first),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     for (var i = 0; i < drafts.length; i++)
                       _PlayerDraftCard(
                         index: i,
                         draft: drafts[i],
-                        canRemove: drafts.length > 2,
+                        canRemove: drafts.length > 1,
                       ),
                     if (drafts.length < 6)
                       OutlinedButton.icon(

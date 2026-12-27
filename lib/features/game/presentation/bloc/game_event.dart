@@ -31,6 +31,12 @@ final class LobbyPlayerUpdated extends GameEvent {
   final String? dreamId;
 }
 
+final class LobbyModeSelected extends GameEvent {
+  const LobbyModeSelected({required this.isSolo});
+
+  final bool isSolo;
+}
+
 final class GameStarted extends GameEvent {
   const GameStarted();
 }

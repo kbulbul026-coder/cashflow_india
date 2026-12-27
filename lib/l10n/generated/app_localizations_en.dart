@@ -70,7 +70,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lobbyTitle => 'Pass & Play Lobby';
 
   @override
-  String get lobbySubtitle => 'Configure 2 to 6 players in Indian Rupees (₹)';
+  String get lobbySubtitle => 'Configure 1 to 6 players in Indian Rupees (₹)';
 
   @override
   String get addPlayer => 'Add Player';
@@ -623,4 +623,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loanTakenNotice => 'Bank loan taken';
+
+  @override
+  String get playersStatusTitle => 'Players & Turn Order';
+
+  @override
+  String get currentTurnBadge => 'Current Turn';
+
+  @override
+  String get newGame => 'New Game';
+
+  @override
+  String get newGameConfirmTitle => 'Start New Game?';
+
+  @override
+  String get newGameConfirmMessage =>
+      'Start a new game? Current progress will be lost.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get soloMode => '1 Player (Solo)';
+
+  @override
+  String get multiplayerMode => 'Pass & Play (2–6)';
 }

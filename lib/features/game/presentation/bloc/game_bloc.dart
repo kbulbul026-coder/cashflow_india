@@ -20,6 +20,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     on<LobbyPlayerAdded>(_onLobbyPlayerAdded);
     on<LobbyPlayerRemoved>(_onLobbyPlayerRemoved);
     on<LobbyPlayerUpdated>(_onLobbyPlayerUpdated);
+    on<LobbyModeSelected>(_onLobbyModeSelected);
     on<GameStarted>(_onGameStarted);
     on<GameReturnedToLobby>(_onReturnedToLobby);
     on<GameDiceRolled>(_onDiceRolled);
@@ -117,7 +118,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     LobbyPlayerRemoved event,
     Emitter<GameState> emit,
   ) {
-    if (state.lobbyDrafts.length <= 2) return;
+    if (state.lobbyDrafts.length <= 1) return;
     if (event.index < 0 || event.index >= state.lobbyDrafts.length) return;
     final updatedDrafts = List<LobbyPlayerDraft>.from(state.lobbyDrafts)
       ..removeAt(event.index);
@@ -140,8 +141,31 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     emit(state.copyWith(lobbyDrafts: updatedDrafts));
   }
 
+  void _onLobbyModeSelected(
+    LobbyModeSelected event,
+    Emitter<GameState> emit,
+  ) {
+    if (event.isSolo) {
+      if (state.lobbyDrafts.length <= 1) return;
+      emit(state.copyWith(lobbyDrafts: <LobbyPlayerDraft>[state.lobbyDrafts.first]));
+      return;
+    }
+
+    if (state.lobbyDrafts.length >= 2) return;
+    final updatedDrafts = <LobbyPlayerDraft>[
+      ...state.lobbyDrafts,
+      LobbyPlayerDraft(
+        name: 'Player 2',
+        colorValue: GameCatalog.tokenColorValues[1],
+        professionId: GameCatalog.professions[1].id,
+        dreamId: GameCatalog.dreams[1].id,
+      ),
+    ];
+    emit(state.copyWith(lobbyDrafts: updatedDrafts));
+  }
+
   void _onGameStarted(GameStarted event, Emitter<GameState> emit) {
-    if (state.lobbyDrafts.length < 2 || state.lobbyDrafts.length > 6) return;
+    if (state.lobbyDrafts.isEmpty || state.lobbyDrafts.length > 6) return;
     final players = <Player>[];
     for (var i = 0; i < state.lobbyDrafts.length; i++) {
       final draft = state.lobbyDrafts[i];
