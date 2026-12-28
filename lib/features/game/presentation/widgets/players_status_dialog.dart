@@ -136,6 +136,23 @@ class _PlayerStatusTile extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            if (player.isBot) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.indigo.shade100,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  l10n.aiBadge,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Colors.indigo.shade900,
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+              ),
+            ],
             if (isActive) ...[
               const SizedBox(width: 6),
               Text(

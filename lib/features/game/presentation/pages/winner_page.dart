@@ -45,7 +45,9 @@ class WinnerPage extends StatelessWidget {
                       if (winner != null) ...[
                         const SizedBox(height: 8),
                         Text(
-                          winner.name,
+                          winner.isBot
+                              ? '${winner.name} [${l10n.aiBadge}]'
+                              : winner.name,
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 4),

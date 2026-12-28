@@ -16,24 +16,28 @@ class LobbyPlayerDraft {
     required this.colorValue,
     required this.professionId,
     required this.dreamId,
+    this.isBot = false,
   });
 
   final String name;
   final int colorValue;
   final String professionId;
   final String dreamId;
+  final bool isBot;
 
   LobbyPlayerDraft copyWith({
     String? name,
     int? colorValue,
     String? professionId,
     String? dreamId,
+    bool? isBot,
   }) {
     return LobbyPlayerDraft(
       name: name ?? this.name,
       colorValue: colorValue ?? this.colorValue,
       professionId: professionId ?? this.professionId,
       dreamId: dreamId ?? this.dreamId,
+      isBot: isBot ?? this.isBot,
     );
   }
 
@@ -44,11 +48,13 @@ class LobbyPlayerDraft {
         other.name == name &&
         other.colorValue == colorValue &&
         other.professionId == professionId &&
-        other.dreamId == dreamId;
+        other.dreamId == dreamId &&
+        other.isBot == isBot;
   }
 
   @override
-  int get hashCode => Object.hash(name, colorValue, professionId, dreamId);
+  int get hashCode =>
+      Object.hash(name, colorValue, professionId, dreamId, isBot);
 }
 
 sealed class PendingAction {

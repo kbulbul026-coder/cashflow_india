@@ -1,3 +1,4 @@
+import 'package:cashflow_india/core/audio/sound_service.dart';
 import 'package:cashflow_india/features/game/presentation/widgets/animated_board_view.dart';
 import 'package:cashflow_india/main.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,7 +8,9 @@ void main() {
   testWidgets('lobby toggles EN/HI, selects Solo mode, and launches game', (
     tester,
   ) async {
-    await tester.pumpWidget(const CashflowIndiaApp());
+    await tester.pumpWidget(
+      CashflowIndiaApp(soundService: NoopSoundService()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Cashflow India'), findsOneWidget);
@@ -22,7 +25,6 @@ void main() {
     await tester.tap(find.byKey(const Key('language_toggle_button')));
     await tester.pumpAndSettle();
 
-    // Select 1 Player (Solo) mode
     await tester.tap(find.text('1 Player (Solo)'));
     await tester.pumpAndSettle();
 
@@ -33,26 +35,64 @@ void main() {
     expect(find.byType(AnimatedBoardView), findsOneWidget);
     expect(find.byKey(const Key('roll_one_die_button')), findsOneWidget);
     expect(find.byKey(const Key('view_statement_button')), findsOneWidget);
+    expect(find.byKey(const Key('app_bar_statement_button')), findsOneWidget);
+    expect(find.byKey(const Key('sound_toggle_button')), findsOneWidget);
   });
 
   testWidgets(
-    'players icon opens status dialog and confirms before starting new game',
+    'vs AI shows AI badge, mute toggle works, and AppBar Statement is always clickable',
     (tester) async {
-      await tester.pumpWidget(const CashflowIndiaApp());
+      final sound = NoopSoundService();
+      await tester.pumpWidget(CashflowIndiaApp(soundService: sound));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('vs AI'));
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.byKey(const Key('start_game_button')));
       await tester.tap(find.byKey(const Key('start_game_button')));
       await tester.pumpAndSettle();
 
-      // Tapping players icon must NOT immediately reset to lobby
+      // AI badge visible on player chip
+      expect(find.textContaining('(AI)'), findsOneWidget);
+
+      // Mute toggle flips SoundService mute state
+      expect(sound.isMuted, isFalse);
+      await tester.tap(find.byKey(const Key('sound_toggle_button')));
+      await tester.pumpAndSettle();
+      expect(sound.isMuted, isTrue);
+
+      // AppBar Statement button opens FinancialStatementSheet cleanly
+      await tester.tap(find.byKey(const Key('app_bar_statement_button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Income Statement'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('Balance Sheet'),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      expect(find.text('Balance Sheet'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'players icon opens status dialog and confirms before starting new game',
+    (tester) async {
+      await tester.pumpWidget(
+        CashflowIndiaApp(soundService: NoopSoundService()),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.ensureVisible(find.byKey(const Key('start_game_button')));
+      await tester.tap(find.byKey(const Key('start_game_button')));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.byKey(const Key('players_status_button')));
       await tester.pumpAndSettle();
 
       expect(find.text('Players & Turn Order'), findsOneWidget);
       expect(find.text('Pass & Play Lobby'), findsNothing);
 
-      // Tapping New Game opens confirmation dialog; Cancel preserves game
       await tester.tap(find.byKey(const Key('open_new_game_confirm_button')));
       await tester.pumpAndSettle();
 
@@ -63,13 +103,11 @@ void main() {
       await tester.tap(find.byKey(const Key('new_game_cancel_button')));
       await tester.pumpAndSettle();
 
-      // Still inside PlayersStatusDialog and active game
       expect(find.text('Players & Turn Order'), findsOneWidget);
       await tester.tap(find.byKey(const Key('players_status_close_button')));
       await tester.pumpAndSettle();
       expect(find.byType(AnimatedBoardView), findsOneWidget);
 
-      // Toggle to Hindi and confirm New Game returns to lobby
       await tester.tap(find.byKey(const Key('language_toggle_button')));
       await tester.pumpAndSettle();
 

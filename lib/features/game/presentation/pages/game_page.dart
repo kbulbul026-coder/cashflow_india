@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/audio/sound_service.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/utils/inr_formatter.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -45,6 +46,7 @@ class GamePage extends StatelessWidget {
             return FinancialStatementSheet(
               player: current,
               canRepayLoan: state.pendingAction == null &&
+                  !current.isBot &&
                   current.id == state.activePlayer.id,
               onRepayLoan: () => bloc.add(const GameLoanRepaid()),
             );
@@ -65,11 +67,33 @@ class GamePage extends StatelessWidget {
         final isFastTrack = player.track == TrackType.fastTrack;
         final isDownsized = player.downsizedTurnsRemaining > 0;
         final hasPending = state.pendingAction != null;
+        final isAiTurn = player.isBot;
+        final controlsBlocked = hasPending || isAiTurn;
+        final activeLabel =
+            isAiTurn ? '${player.name} [${l10n.aiBadge}]' : player.name;
 
         return Scaffold(
           appBar: AppBar(
             title: Text(l10n.appTitle),
             actions: [
+              IconButton(
+                key: const Key('app_bar_statement_button'),
+                tooltip: l10n.viewStatement,
+                onPressed: () => _openStatementSheet(context, player),
+                icon: const Icon(Icons.receipt_long),
+              ),
+              BlocBuilder<SoundCubit, bool>(
+                builder: (context, isMuted) {
+                  return IconButton(
+                    key: const Key('sound_toggle_button'),
+                    tooltip: isMuted ? l10n.soundOff : l10n.soundOn,
+                    onPressed: () => context.read<SoundCubit>().toggleMute(),
+                    icon: Icon(
+                      isMuted ? Icons.volume_off : Icons.volume_up,
+                    ),
+                  );
+                },
+              ),
               IconButton(
                 key: const Key('players_status_button'),
                 tooltip: l10n.playersStatusTitle,
@@ -100,6 +124,8 @@ class GamePage extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final p = state.players[index];
                         final active = index == state.activePlayerIndex;
+                        final nameLabel =
+                            p.isBot ? '${p.name} (${l10n.aiBadge})' : p.name;
                         return ActionChip(
                           avatar: CircleAvatar(
                             backgroundColor: Color(p.colorValue),
@@ -108,7 +134,7 @@ class GamePage extends StatelessWidget {
                               ? Color(p.colorValue).withValues(alpha: 0.18)
                               : null,
                           label: Text(
-                            '${p.name} • ${formatInr(p.cashOnHand)}',
+                            '$nameLabel • ${formatInr(p.cashOnHand)}',
                           ),
                           onPressed: () => _openStatementSheet(context, p),
                         );
@@ -136,7 +162,7 @@ class GamePage extends StatelessWidget {
                                   style: Theme.of(context).textTheme.titleMedium,
                                 ),
                                 Text(
-                                  '${l10n.turnLabel} ${state.turnNumber} • ${player.name}',
+                                  '${l10n.turnLabel} ${state.turnNumber} • $activeLabel',
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                                 if (state.lastDiceValues.isNotEmpty) ...[
@@ -156,7 +182,19 @@ class GamePage extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (state.lastNotice != null)
+                  if (isAiTurn)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Text(
+                        l10n.aiThinking,
+                        style: TextStyle(
+                          color: Colors.indigo.shade700,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    )
+                  else if (state.lastNotice != null)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       child: Text(
@@ -206,7 +244,7 @@ class GamePage extends StatelessWidget {
                                   Expanded(
                                     child: FilledButton(
                                       key: const Key('roll_one_die_button'),
-                                      onPressed: hasPending
+                                      onPressed: controlsBlocked
                                           ? null
                                           : () => bloc.add(
                                                 const GameDiceRolled(),
@@ -220,7 +258,7 @@ class GamePage extends StatelessWidget {
                                   Expanded(
                                     child: FilledButton.tonal(
                                       key: const Key('roll_two_dice_button'),
-                                      onPressed: hasPending
+                                      onPressed: controlsBlocked
                                           ? null
                                           : () => bloc.add(
                                                 const GameDiceRolled(
@@ -235,7 +273,7 @@ class GamePage extends StatelessWidget {
                                 Expanded(
                                   child: FilledButton(
                                     key: const Key('next_turn_button'),
-                                    onPressed: hasPending
+                                    onPressed: controlsBlocked
                                         ? null
                                         : () => bloc.add(const GameTurnEnded()),
                                     child: Text(l10n.nextTurn),

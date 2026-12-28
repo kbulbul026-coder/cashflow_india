@@ -1321,6 +1321,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pass & Play (2–6)'**
   String get multiplayerMode;
+
+  /// No description provided for @vsAiMode.
+  ///
+  /// In en, this message translates to:
+  /// **'vs AI'**
+  String get vsAiMode;
+
+  /// No description provided for @aiBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'AI'**
+  String get aiBadge;
+
+  /// No description provided for @aiBotToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Bot'**
+  String get aiBotToggle;
+
+  /// No description provided for @aiThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Bot is playing...'**
+  String get aiThinking;
+
+  /// No description provided for @soundOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound On'**
+  String get soundOn;
+
+  /// No description provided for @soundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound Muted'**
+  String get soundOff;
+
+  /// No description provided for @sdRanchi2BhkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranchi 2BHK Rental Flat'**
+  String get sdRanchi2BhkTitle;
+
+  /// No description provided for @sdRanchi2BhkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Morabadi area family flat with steady monthly rent.'**
+  String get sdRanchi2BhkDesc;
+
+  /// No description provided for @sdTataSteelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tata Steel Equity Shares'**
+  String get sdTataSteelTitle;
+
+  /// No description provided for @sdTataSteelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'120 shares of India\'s iconic Jamshedpur steel maker.'**
+  String get sdTataSteelDesc;
+
+  /// No description provided for @sdCoalIndiaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Coal India Dividend Shares'**
+  String get sdCoalIndiaTitle;
+
+  /// No description provided for @sdCoalIndiaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'55 high-dividend PSU shares backed by strong cash flows.'**
+  String get sdCoalIndiaDesc;
+
+  /// No description provided for @sdHazaribaghCoachingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hazaribagh Coaching Center'**
+  String get sdHazaribaghCoachingTitle;
+
+  /// No description provided for @sdHazaribaghCoachingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Minority stake in a thriving competitive exam institute.'**
+  String get sdHazaribaghCoachingDesc;
+
+  /// No description provided for @bdJamshedpurAutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jamshedpur Auto-Parts Workshop'**
+  String get bdJamshedpurAutoTitle;
+
+  /// No description provided for @bdJamshedpurAutoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Ancillary machining unit supplying commercial EV & truck OEMs.'**
+  String get bdJamshedpurAutoDesc;
+
+  /// No description provided for @bdDhanbadGodownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dhanbad Commercial Godown'**
+  String get bdDhanbadGodownTitle;
+
+  /// No description provided for @bdDhanbadGodownDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Highway logistics warehouse leased to FMCG distributors.'**
+  String get bdDhanbadGodownDesc;
+
+  /// No description provided for @bdBokaroDairySolarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bokaro Solar & Dairy Farm'**
+  String get bdBokaroDairySolarTitle;
+
+  /// No description provided for @bdBokaroDairySolarDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Solar-powered dairy co-op selling milk across the steel city.'**
+  String get bdBokaroDairySolarDesc;
+
+  /// No description provided for @bdDeogharGuestHouseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deoghar Pilgrim Guest House'**
+  String get bdDeogharGuestHouseTitle;
+
+  /// No description provided for @bdDeogharGuestHouseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Year-round hospitality income near Baidyanath Dham.'**
+  String get bdDeogharGuestHouseDesc;
+
+  /// No description provided for @ddRanchiTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranchi Weekend Trip'**
+  String get ddRanchiTripTitle;
+
+  /// No description provided for @ddRanchiTripDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Road trip to Hundru & Jonha Falls with resort stay.'**
+  String get ddRanchiTripDesc;
+
+  /// No description provided for @ddDurgaPujaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Durga Puja Family Shopping'**
+  String get ddDurgaPujaTitle;
+
+  /// No description provided for @ddDurgaPujaDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Festive outfits, pandal hopping, and gifts for relatives.'**
+  String get ddDurgaPujaDesc;
+
+  /// No description provided for @ddJamshedpurPartyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jubilee Park Celebration'**
+  String get ddJamshedpurPartyTitle;
+
+  /// No description provided for @ddJamshedpurPartyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Big family dinner and festive outing in Jamshedpur.'**
+  String get ddJamshedpurPartyDesc;
+
+  /// No description provided for @mkJharkhandBoomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Jharkhand Property Boom'**
+  String get mkJharkhandBoomTitle;
+
+  /// No description provided for @mkJharkhandBoomDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Out-of-state buyers offering ₹34,00,000 for Ranchi/Jamshedpur flats.'**
+  String get mkJharkhandBoomDesc;
+
+  /// No description provided for @mkMetalRallyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Metal Sector Rally'**
+  String get mkMetalRallyTitle;
+
+  /// No description provided for @mkMetalRallyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Institutions bidding ₹480 per share for steel & equity holdings.'**
+  String get mkMetalRallyDesc;
+
+  /// No description provided for @mkIndustrialBuyoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Industrial Hub Buyout'**
+  String get mkIndustrialBuyoutTitle;
+
+  /// No description provided for @mkIndustrialBuyoutDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Strategic group offering ₹12,00,000 for any business stake.'**
+  String get mkIndustrialBuyoutDesc;
 }
 
 class _AppLocalizationsDelegate

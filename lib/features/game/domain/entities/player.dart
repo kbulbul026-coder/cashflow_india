@@ -23,6 +23,7 @@ class Player {
     this.fastTrackCashFlowDay = 0,
     this.fastTrackAddedCashFlow = 0,
     this.boughtDream = false,
+    this.isBot = false,
   });
 
   final String id;
@@ -43,6 +44,7 @@ class Player {
   final int fastTrackCashFlowDay;
   final int fastTrackAddedCashFlow;
   final bool boughtDream;
+  final bool isBot;
 
   int get fastTrackTotalMonthlyIncome =>
       fastTrackCashFlowDay + fastTrackAddedCashFlow;
@@ -68,6 +70,7 @@ class Player {
     int? fastTrackCashFlowDay,
     int? fastTrackAddedCashFlow,
     bool? boughtDream,
+    bool? isBot,
   }) {
     return Player(
       id: id ?? this.id,
@@ -91,6 +94,7 @@ class Player {
       fastTrackAddedCashFlow:
           fastTrackAddedCashFlow ?? this.fastTrackAddedCashFlow,
       boughtDream: boughtDream ?? this.boughtDream,
+      isBot: isBot ?? this.isBot,
     );
   }
 
@@ -115,7 +119,8 @@ class Player {
         other.downsizedTurnsRemaining == downsizedTurnsRemaining &&
         other.fastTrackCashFlowDay == fastTrackCashFlowDay &&
         other.fastTrackAddedCashFlow == fastTrackAddedCashFlow &&
-        other.boughtDream == boughtDream;
+        other.boughtDream == boughtDream &&
+        other.isBot == isBot;
   }
 
   @override
@@ -138,5 +143,6 @@ class Player {
         fastTrackCashFlowDay,
         fastTrackAddedCashFlow,
         boughtDream,
+        isBot,
       );
 }

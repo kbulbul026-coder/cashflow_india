@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/audio/sound_service.dart';
 import 'core/localization/locale_cubit.dart';
 import 'features/game/presentation/bloc/game_bloc.dart';
 import 'features/game/presentation/bloc/game_state.dart';
@@ -13,15 +14,43 @@ void main() {
   runApp(const CashflowIndiaApp());
 }
 
-class CashflowIndiaApp extends StatelessWidget {
-  const CashflowIndiaApp({super.key});
+class CashflowIndiaApp extends StatefulWidget {
+  const CashflowIndiaApp({super.key, this.soundService});
+
+  final SoundService? soundService;
+
+  @override
+  State<CashflowIndiaApp> createState() => _CashflowIndiaAppState();
+}
+
+class _CashflowIndiaAppState extends State<CashflowIndiaApp> {
+  late final SoundService _soundService;
+  late final bool _ownsSoundService;
+
+  @override
+  void initState() {
+    super.initState();
+    _ownsSoundService = widget.soundService == null;
+    _soundService = widget.soundService ?? AudioPlayerSoundService();
+  }
+
+  @override
+  void dispose() {
+    if (_ownsSoundService) {
+      _soundService.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
         BlocProvider<LocaleCubit>(create: (_) => LocaleCubit()),
-        BlocProvider<GameBloc>(create: (_) => GameBloc()),
+        BlocProvider<SoundCubit>(create: (_) => SoundCubit(_soundService)),
+        BlocProvider<GameBloc>(
+          create: (_) => GameBloc(soundService: _soundService),
+        ),
       ],
       child: BlocBuilder<LocaleCubit, Locale>(
         builder: (context, locale) {

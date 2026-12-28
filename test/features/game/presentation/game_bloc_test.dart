@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:cashflow_india/core/audio/sound_service.dart';
 import 'package:cashflow_india/features/game/domain/entities/deal_card.dart';
 import 'package:cashflow_india/features/game/domain/entities/player.dart';
 import 'package:cashflow_india/features/game/domain/services/dice_roller.dart';
@@ -19,6 +20,25 @@ class _FixedDiceRoller implements DiceRoller {
     _index++;
     return value;
   }
+}
+
+class _RecordingSoundService implements SoundService {
+  final List<SoundEffect> played = <SoundEffect>[];
+  bool _muted = false;
+
+  @override
+  bool get isMuted => _muted;
+
+  @override
+  void setMuted(bool muted) => _muted = muted;
+
+  @override
+  Future<void> play(SoundEffect effect) async {
+    if (!_muted) played.add(effect);
+  }
+
+  @override
+  Future<void> dispose() async {}
 }
 
 void main() {
@@ -43,7 +63,7 @@ void main() {
       'supports switching to 1 Player (Solo) mode and cannot remove last player',
       build: GameBloc.new,
       act: (bloc) => bloc
-        ..add(const LobbyModeSelected(isSolo: true))
+        ..add(const LobbyModeSelected(LobbyMode.solo))
         ..add(const LobbyPlayerRemoved(0))
         ..add(const GameStarted()),
       verify: (bloc) {
@@ -54,13 +74,15 @@ void main() {
     );
 
     blocTest<GameBloc, GameState>(
-      'switches from Solo back to 2-player Pass & Play mode',
+      'switches between Solo, vs AI, and Pass & Play modes',
       build: GameBloc.new,
       act: (bloc) => bloc
-        ..add(const LobbyModeSelected(isSolo: true))
-        ..add(const LobbyModeSelected(isSolo: false)),
+        ..add(const LobbyModeSelected(LobbyMode.solo))
+        ..add(const LobbyModeSelected(LobbyMode.vsAi))
+        ..add(const LobbyModeSelected(LobbyMode.passAndPlay)),
       verify: (bloc) {
         expect(bloc.state.lobbyDrafts.length, 2);
+        expect(bloc.state.lobbyDrafts.every((d) => !d.isBot), isTrue);
       },
     );
   });
@@ -153,7 +175,7 @@ void main() {
       'solo mode progresses turns, Paycheck, Fast Track escape, and win cleanly',
       build: () => GameBloc(diceRoller: _FixedDiceRoller(<int>[5, 1, 1])),
       act: (bloc) => bloc
-        ..add(const LobbyModeSelected(isSolo: true))
+        ..add(const LobbyModeSelected(LobbyMode.solo))
         ..add(const GameStarted())
         ..add(const GameDiceRolled()) // lands on Paycheck (5)
         ..add(const GameTurnEnded()) // turn 2, stays activePlayerIndex 0
@@ -174,6 +196,47 @@ void main() {
         expect(bloc.state.winReason, WinReason.dreamPurchased);
         expect(bloc.state.winner?.name, 'Aarav');
       },
+    );
+
+    test('AI bot automatically plays its turn and returns control to human', () async {
+      final sound = _RecordingSoundService();
+      final bloc = GameBloc(
+        diceRoller: _FixedDiceRoller(<int>[5, 2]),
+        soundService: sound,
+        aiTurnDelay: Duration.zero,
+      );
+
+      bloc
+        ..add(const LobbyModeSelected(LobbyMode.vsAi))
+        ..add(const GameStarted())
+        ..add(const GameDiceRolled()) // human lands on Paycheck (5)
+        ..add(const GameTurnEnded()); // hands turn to AI bot
+
+      // Let async zero-delay AI steps finish (roll -> opportunity -> buy -> verify -> confirm -> end turn)
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(bloc.state.players.length, 2);
+      expect(bloc.state.players[1].isBot, isTrue);
+      expect(bloc.state.players[1].boardPosition, 2);
+      expect(bloc.state.players[1].balanceSheet.assets, isNotEmpty);
+      expect(bloc.state.activePlayerIndex, 0);
+      expect(bloc.state.turnNumber, 2);
+      expect(sound.played, contains(SoundEffect.payday));
+      expect(sound.played, contains(SoundEffect.diceRoll));
+      expect(sound.played, contains(SoundEffect.buyAsset));
+
+      await bloc.close();
+    });
+  });
+
+  group('SoundCubit', () {
+    blocTest<SoundCubit, bool>(
+      'toggles mute state and updates SoundService',
+      build: () => SoundCubit(_RecordingSoundService()),
+      act: (cubit) => cubit
+        ..toggleMute()
+        ..toggleMute(),
+      expect: () => const <bool>[true, false],
     );
   });
 }

@@ -15,6 +15,8 @@ final class LobbyPlayerRemoved extends GameEvent {
   final int index;
 }
 
+enum LobbyMode { solo, vsAi, passAndPlay }
+
 final class LobbyPlayerUpdated extends GameEvent {
   const LobbyPlayerUpdated({
     required this.index,
@@ -22,6 +24,7 @@ final class LobbyPlayerUpdated extends GameEvent {
     this.colorValue,
     this.professionId,
     this.dreamId,
+    this.isBot,
   });
 
   final int index;
@@ -29,12 +32,17 @@ final class LobbyPlayerUpdated extends GameEvent {
   final int? colorValue;
   final String? professionId;
   final String? dreamId;
+  final bool? isBot;
 }
 
 final class LobbyModeSelected extends GameEvent {
-  const LobbyModeSelected({required this.isSolo});
+  const LobbyModeSelected(this.mode);
 
-  final bool isSolo;
+  final LobbyMode mode;
+}
+
+final class GameAiStepRequested extends GameEvent {
+  const GameAiStepRequested();
 }
 
 final class GameStarted extends GameEvent {

@@ -48,23 +48,28 @@ class LobbyPage extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                     const SizedBox(height: 12),
-                    SegmentedButton<bool>(
+                    SegmentedButton<LobbyMode>(
                       key: const Key('lobby_mode_toggle'),
                       segments: [
-                        ButtonSegment<bool>(
-                          value: true,
+                        ButtonSegment<LobbyMode>(
+                          value: LobbyMode.solo,
                           icon: const Icon(Icons.person),
                           label: Text(l10n.soloMode),
                         ),
-                        ButtonSegment<bool>(
-                          value: false,
+                        ButtonSegment<LobbyMode>(
+                          value: LobbyMode.vsAi,
+                          icon: const Icon(Icons.smart_toy_outlined),
+                          label: Text(l10n.vsAiMode),
+                        ),
+                        ButtonSegment<LobbyMode>(
+                          value: LobbyMode.passAndPlay,
                           icon: const Icon(Icons.group),
                           label: Text(l10n.multiplayerMode),
                         ),
                       ],
-                      selected: <bool>{drafts.length == 1},
+                      selected: <LobbyMode>{_currentMode(drafts)},
                       onSelectionChanged: (selection) => bloc.add(
-                        LobbyModeSelected(isSolo: selection.first),
+                        LobbyModeSelected(selection.first),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -103,6 +108,12 @@ class LobbyPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  LobbyMode _currentMode(List<LobbyPlayerDraft> drafts) {
+    if (drafts.length == 1) return LobbyMode.solo;
+    if (drafts.any((d) => d.isBot)) return LobbyMode.vsAi;
+    return LobbyMode.passAndPlay;
   }
 }
 
@@ -149,6 +160,18 @@ class _PlayerDraftCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (index > 0) ...[
+                  const SizedBox(width: 6),
+                  FilterChip(
+                    key: Key('ai_toggle_$index'),
+                    label: Text(l10n.aiBotToggle),
+                    avatar: const Icon(Icons.smart_toy_outlined, size: 16),
+                    selected: draft.isBot,
+                    onSelected: (isBot) => bloc.add(
+                      LobbyPlayerUpdated(index: index, isBot: isBot),
+                    ),
+                  ),
+                ],
                 if (canRemove)
                   IconButton(
                     tooltip: l10n.removePlayer,

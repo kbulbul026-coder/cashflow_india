@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/audio/sound_service.dart';
 import '../../data/game_catalog.dart';
 import '../../domain/entities/board_space.dart';
 import '../../domain/entities/deal_card.dart';
 import '../../domain/entities/dream.dart';
 import '../../domain/entities/player.dart';
 import '../../domain/entities/profession.dart';
+import '../../domain/services/ai_decision_engine.dart';
 import '../../domain/services/dice_roller.dart';
 import '../../domain/services/game_calculator.dart';
 import 'game_event.dart';
@@ -15,12 +19,16 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   GameBloc({
     GameState? initialState,
     DiceRoller? diceRoller,
+    SoundService? soundService,
+    this.aiTurnDelay = const Duration(milliseconds: 800),
   })  : _diceRoller = diceRoller ?? RandomDiceRoller(),
+        _soundService = soundService ?? NoopSoundService(),
         super(initialState ?? defaultLobbyState()) {
     on<LobbyPlayerAdded>(_onLobbyPlayerAdded);
     on<LobbyPlayerRemoved>(_onLobbyPlayerRemoved);
     on<LobbyPlayerUpdated>(_onLobbyPlayerUpdated);
     on<LobbyModeSelected>(_onLobbyModeSelected);
+    on<GameAiStepRequested>(_onAiStepRequested);
     on<GameStarted>(_onGameStarted);
     on<GameReturnedToLobby>(_onReturnedToLobby);
     on<GameDiceRolled>(_onDiceRolled);
@@ -37,6 +45,9 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   }
 
   final DiceRoller _diceRoller;
+  final SoundService _soundService;
+  final Duration aiTurnDelay;
+  Timer? _aiTimer;
   int _smallDealIndex = 0;
   int _bigDealIndex = 0;
   int _doodadIndex = 0;
@@ -44,6 +55,34 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   int _ftBusinessIndex = 0;
   int _assetCounter = 0;
   int _noticeCounter = 0;
+
+  @override
+  void onChange(Change<GameState> change) {
+    super.onChange(change);
+    _aiTimer?.cancel();
+    final next = change.nextState;
+    if (next.phase != GamePhase.playing ||
+        next.players.isEmpty ||
+        !next.activePlayer.isBot ||
+        isClosed) {
+      return;
+    }
+    _aiTimer = Timer(aiTurnDelay, () {
+      if (!isClosed) {
+        add(const GameAiStepRequested());
+      }
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _aiTimer?.cancel();
+    return super.close();
+  }
+
+  void _playSound(SoundEffect effect) {
+    unawaited(_soundService.play(effect));
+  }
 
   static GameState defaultLobbyState() {
     return GameState(
@@ -137,6 +176,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       colorValue: event.colorValue,
       professionId: event.professionId,
       dreamId: event.dreamId,
+      isBot: event.isBot,
     );
     emit(state.copyWith(lobbyDrafts: updatedDrafts));
   }
@@ -145,23 +185,43 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     LobbyModeSelected event,
     Emitter<GameState> emit,
   ) {
-    if (event.isSolo) {
-      if (state.lobbyDrafts.length <= 1) return;
-      emit(state.copyWith(lobbyDrafts: <LobbyPlayerDraft>[state.lobbyDrafts.first]));
-      return;
+    final first = state.lobbyDrafts.first.copyWith(isBot: false);
+    switch (event.mode) {
+      case LobbyMode.solo:
+        emit(state.copyWith(lobbyDrafts: <LobbyPlayerDraft>[first]));
+      case LobbyMode.vsAi:
+        final bots = state.lobbyDrafts.length > 1
+            ? state.lobbyDrafts
+                .skip(1)
+                .take(3)
+                .map((d) => d.copyWith(isBot: true))
+                .toList(growable: false)
+            : <LobbyPlayerDraft>[
+                LobbyPlayerDraft(
+                  name: 'Bot 1',
+                  colorValue: GameCatalog.tokenColorValues[1],
+                  professionId: GameCatalog.professions[1].id,
+                  dreamId: GameCatalog.dreams[1].id,
+                  isBot: true,
+                ),
+              ];
+        emit(state.copyWith(lobbyDrafts: <LobbyPlayerDraft>[first, ...bots]));
+      case LobbyMode.passAndPlay:
+        final humans = state.lobbyDrafts
+            .map((d) => d.copyWith(isBot: false))
+            .toList(growable: true);
+        if (humans.length < 2) {
+          humans.add(
+            LobbyPlayerDraft(
+              name: 'Player 2',
+              colorValue: GameCatalog.tokenColorValues[1],
+              professionId: GameCatalog.professions[1].id,
+              dreamId: GameCatalog.dreams[1].id,
+            ),
+          );
+        }
+        emit(state.copyWith(lobbyDrafts: humans));
     }
-
-    if (state.lobbyDrafts.length >= 2) return;
-    final updatedDrafts = <LobbyPlayerDraft>[
-      ...state.lobbyDrafts,
-      LobbyPlayerDraft(
-        name: 'Player 2',
-        colorValue: GameCatalog.tokenColorValues[1],
-        professionId: GameCatalog.professions[1].id,
-        dreamId: GameCatalog.dreams[1].id,
-      ),
-    ];
-    emit(state.copyWith(lobbyDrafts: updatedDrafts));
   }
 
   void _onGameStarted(GameStarted event, Emitter<GameState> emit) {
@@ -175,7 +235,9 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       players.add(
         Player(
           id: 'p${i + 1}',
-          name: trimmedName.isEmpty ? 'Player ${i + 1}' : trimmedName,
+          name: trimmedName.isEmpty
+              ? (draft.isBot ? 'Bot $i' : 'Player ${i + 1}')
+              : trimmedName,
           colorValue: draft.colorValue,
           professionId: profession.id,
           professionTitleKey: profession.titleKey,
@@ -187,6 +249,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
           cashOnHand: profession.initialSavings,
           statement: profession.toInitialStatement(),
           balanceSheet: profession.toInitialBalanceSheet(),
+          isBot: draft.isBot,
         ),
       );
     }
@@ -210,6 +273,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   }
 
   void _onReturnedToLobby(GameReturnedToLobby event, Emitter<GameState> emit) {
+    _aiTimer?.cancel();
     emit(
       GameState(
         phase: GamePhase.lobby,
@@ -219,6 +283,94 @@ class GameBloc extends Bloc<GameEvent, GameState> {
         turnNumber: 1,
       ),
     );
+  }
+
+  void _onAiStepRequested(
+    GameAiStepRequested event,
+    Emitter<GameState> emit,
+  ) {
+    if (state.phase != GamePhase.playing || !state.activePlayer.isBot) return;
+    final player = state.activePlayer;
+    final pending = state.pendingAction;
+
+    if (pending == null) {
+      if (!state.hasRolledThisTurn && player.downsizedTurnsRemaining == 0) {
+        add(GameDiceRolled(diceCount: AiDecisionEngine.chooseDiceCount(player)));
+      } else {
+        add(const GameTurnEnded());
+      }
+      return;
+    }
+
+    switch (pending) {
+      case OpportunityChoicePending():
+        add(GameDealTypeSelected(AiDecisionEngine.chooseDealSize(player)));
+      case DealCardPending(:final card, :final requiredLoan):
+        if (AiDecisionEngine.shouldBuyDeal(
+          player: player,
+          card: card,
+          requiredLoan: requiredLoan,
+        )) {
+          add(GameDealReviewStarted(takeRequiredLoan: requiredLoan > 0));
+        } else {
+          add(const GamePendingDeclined());
+        }
+      case MarketOfferPending(:final card, :final matchingAssets):
+        final assetToSell = AiDecisionEngine.chooseAssetToSell(
+          player: player,
+          card: card,
+          matchingAssets: matchingAssets,
+        );
+        if (assetToSell != null) {
+          add(GameMarketAssetSelected(assetToSell));
+        } else {
+          add(const GamePendingDeclined());
+        }
+      case BookkeepingPending():
+        if (!pending.isVerified) {
+          add(
+            GameBookkeepingVerified(
+              pending.projectedPlayer.statement.monthlyCashFlow,
+            ),
+          );
+        } else {
+          add(const GamePendingConfirmed());
+        }
+      case CharityPending(:final donationAmount):
+        if (AiDecisionEngine.shouldDonateCharity(
+          player: player,
+          donationAmount: donationAmount,
+        )) {
+          add(const GamePendingConfirmed());
+        } else {
+          add(const GamePendingDeclined());
+        }
+      case FastTrackBusinessPending(:final card):
+        if (AiDecisionEngine.shouldBuyFastTrackBusiness(
+          player: player,
+          card: card,
+        )) {
+          add(const GamePendingConfirmed());
+        } else {
+          add(const GamePendingDeclined());
+        }
+      case FastTrackDreamPending(:final dream, :final isOwnDream):
+        if (AiDecisionEngine.shouldBuyFastTrackDream(
+          player: player,
+          dream: dream,
+          isOwnDream: isOwnDream,
+        )) {
+          add(const GamePendingConfirmed());
+        } else {
+          add(const GamePendingDeclined());
+        }
+      case DoodadPending():
+      case BabyPending():
+      case DownsizedPending():
+      case FastTrackEscapePending():
+      case FastTrackSetbackPending():
+        add(const GamePendingConfirmed());
+    }
   }
 
   void _onDiceRolled(GameDiceRolled event, Emitter<GameState> emit) {
@@ -305,6 +457,9 @@ class GameBloc extends Bloc<GameEvent, GameState> {
           pending = DownsizedPending(player.statement.totalExpenses);
       }
 
+      _playSound(
+        paychecksPassed > 0 ? SoundEffect.payday : SoundEffect.diceRoll,
+      );
       emit(
         state.copyWith(
           players: _replacePlayer(state.players, player),
@@ -369,6 +524,9 @@ class GameBloc extends Bloc<GameEvent, GameState> {
         );
     }
 
+    _playSound(
+      cashFlowDaysCrossed > 0 ? SoundEffect.payday : SoundEffect.diceRoll,
+    );
     emit(
       state.copyWith(
         players: _replacePlayer(state.players, player),
@@ -504,10 +662,12 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       case BookkeepingPending():
         if (!pending.isVerified) return;
         player = pending.projectedPlayer;
+        _playSound(SoundEffect.buyAsset);
         _emitWithEscapeOrClear(emit, player);
 
       case DoodadPending():
         player = GameCalculator.payMandatoryExpense(player, pending.card.cost);
+        _playSound(SoundEffect.doodad);
         emit(
           state.copyWith(
             players: _replacePlayer(state.players, player),
@@ -530,6 +690,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
       case DownsizedPending():
         player = GameCalculator.applyDownsized(player);
+        _playSound(SoundEffect.doodad);
         emit(
           state.copyWith(
             players: _replacePlayer(state.players, player),
@@ -544,6 +705,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
         if (player.cashOnHand < pending.card.cost) return;
         player = GameCalculator.buyFastTrackBusiness(player, pending.card);
         if (GameCalculator.hasPlayerWon(player)) {
+          _playSound(SoundEffect.victory);
           emit(
             state.copyWith(
               players: _replacePlayer(state.players, player),
@@ -555,6 +717,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
           );
           return;
         }
+        _playSound(SoundEffect.buyAsset);
         emit(
           state.copyWith(
             players: _replacePlayer(state.players, player),
@@ -568,6 +731,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
             cashOnHand: player.cashOnHand - pending.dream.cost,
             boughtDream: true,
           );
+          _playSound(SoundEffect.victory);
           emit(
             state.copyWith(
               players: _replacePlayer(state.players, player),
@@ -583,6 +747,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
       case FastTrackSetbackPending():
         player = GameCalculator.applyFastTrackSetback(player, pending.type);
+        _playSound(SoundEffect.doodad);
         emit(
           state.copyWith(
             players: _replacePlayer(state.players, player),
@@ -601,6 +766,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     if (updatedPlayer.track == TrackType.ratRace &&
         updatedPlayer.statement.canEscapeRatRace) {
       final escaped = GameCalculator.transitionToFastTrack(updatedPlayer);
+      _playSound(SoundEffect.victory);
       emit(
         state.copyWith(
           players: _replacePlayer(state.players, escaped),

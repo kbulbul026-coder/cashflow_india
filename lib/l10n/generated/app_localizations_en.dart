@@ -651,4 +651,120 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get multiplayerMode => 'Pass & Play (2–6)';
+
+  @override
+  String get vsAiMode => 'vs AI';
+
+  @override
+  String get aiBadge => 'AI';
+
+  @override
+  String get aiBotToggle => 'AI Bot';
+
+  @override
+  String get aiThinking => 'AI Bot is playing...';
+
+  @override
+  String get soundOn => 'Sound On';
+
+  @override
+  String get soundOff => 'Sound Muted';
+
+  @override
+  String get sdRanchi2BhkTitle => 'Ranchi 2BHK Rental Flat';
+
+  @override
+  String get sdRanchi2BhkDesc =>
+      'Morabadi area family flat with steady monthly rent.';
+
+  @override
+  String get sdTataSteelTitle => 'Tata Steel Equity Shares';
+
+  @override
+  String get sdTataSteelDesc =>
+      '120 shares of India\'s iconic Jamshedpur steel maker.';
+
+  @override
+  String get sdCoalIndiaTitle => 'Coal India Dividend Shares';
+
+  @override
+  String get sdCoalIndiaDesc =>
+      '55 high-dividend PSU shares backed by strong cash flows.';
+
+  @override
+  String get sdHazaribaghCoachingTitle => 'Hazaribagh Coaching Center';
+
+  @override
+  String get sdHazaribaghCoachingDesc =>
+      'Minority stake in a thriving competitive exam institute.';
+
+  @override
+  String get bdJamshedpurAutoTitle => 'Jamshedpur Auto-Parts Workshop';
+
+  @override
+  String get bdJamshedpurAutoDesc =>
+      'Ancillary machining unit supplying commercial EV & truck OEMs.';
+
+  @override
+  String get bdDhanbadGodownTitle => 'Dhanbad Commercial Godown';
+
+  @override
+  String get bdDhanbadGodownDesc =>
+      'Highway logistics warehouse leased to FMCG distributors.';
+
+  @override
+  String get bdBokaroDairySolarTitle => 'Bokaro Solar & Dairy Farm';
+
+  @override
+  String get bdBokaroDairySolarDesc =>
+      'Solar-powered dairy co-op selling milk across the steel city.';
+
+  @override
+  String get bdDeogharGuestHouseTitle => 'Deoghar Pilgrim Guest House';
+
+  @override
+  String get bdDeogharGuestHouseDesc =>
+      'Year-round hospitality income near Baidyanath Dham.';
+
+  @override
+  String get ddRanchiTripTitle => 'Ranchi Weekend Trip';
+
+  @override
+  String get ddRanchiTripDesc =>
+      'Road trip to Hundru & Jonha Falls with resort stay.';
+
+  @override
+  String get ddDurgaPujaTitle => 'Durga Puja Family Shopping';
+
+  @override
+  String get ddDurgaPujaDesc =>
+      'Festive outfits, pandal hopping, and gifts for relatives.';
+
+  @override
+  String get ddJamshedpurPartyTitle => 'Jubilee Park Celebration';
+
+  @override
+  String get ddJamshedpurPartyDesc =>
+      'Big family dinner and festive outing in Jamshedpur.';
+
+  @override
+  String get mkJharkhandBoomTitle => 'Jharkhand Property Boom';
+
+  @override
+  String get mkJharkhandBoomDesc =>
+      'Out-of-state buyers offering ₹34,00,000 for Ranchi/Jamshedpur flats.';
+
+  @override
+  String get mkMetalRallyTitle => 'Metal Sector Rally';
+
+  @override
+  String get mkMetalRallyDesc =>
+      'Institutions bidding ₹480 per share for steel & equity holdings.';
+
+  @override
+  String get mkIndustrialBuyoutTitle => 'Industrial Hub Buyout';
+
+  @override
+  String get mkIndustrialBuyoutDesc =>
+      'Strategic group offering ₹12,00,000 for any business stake.';
 }

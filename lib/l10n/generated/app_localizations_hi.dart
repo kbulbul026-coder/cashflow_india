@@ -632,4 +632,118 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get multiplayerMode => 'पास एंड प्ले (2–6)';
+
+  @override
+  String get vsAiMode => 'AI के खिलाफ';
+
+  @override
+  String get aiBadge => 'एआई';
+
+  @override
+  String get aiBotToggle => 'AI बॉट';
+
+  @override
+  String get aiThinking => 'AI बॉट चल रहा है...';
+
+  @override
+  String get soundOn => 'ध्वनि चालू';
+
+  @override
+  String get soundOff => 'ध्वनि बंद';
+
+  @override
+  String get sdRanchi2BhkTitle => 'रांची 2BHK रेंटल फ्लैट';
+
+  @override
+  String get sdRanchi2BhkDesc =>
+      'मोराबादी इलाके में स्थिर किराए वाला पारिवारिक फ्लैट।';
+
+  @override
+  String get sdTataSteelTitle => 'टाटा स्टील शेयर';
+
+  @override
+  String get sdTataSteelDesc => 'जमशेदपुर की प्रसिद्ध स्टील कंपनी के 120 शेयर।';
+
+  @override
+  String get sdCoalIndiaTitle => 'कोल इंडिया डिविडेंड शेयर';
+
+  @override
+  String get sdCoalIndiaDesc => 'मजबूत लाभांश देने वाले 55 पीएसयू शेयर।';
+
+  @override
+  String get sdHazaribaghCoachingTitle => 'हज़ारीबाग कोचिंग सेंटर';
+
+  @override
+  String get sdHazaribaghCoachingDesc =>
+      'लोकप्रिय प्रतियोगी परीक्षा संस्थान में हिस्सेदारी।';
+
+  @override
+  String get bdJamshedpurAutoTitle => 'जमशेदपुर ऑटो-पार्ट्स वर्कशॉप';
+
+  @override
+  String get bdJamshedpurAutoDesc =>
+      'ईवी और ट्रक निर्माताओं को सप्लाई करने वाली वर्कशॉप।';
+
+  @override
+  String get bdDhanbadGodownTitle => 'धनबाद कमर्शियल गोदाम';
+
+  @override
+  String get bdDhanbadGodownDesc =>
+      'हाईवे के पास एफएमसीजी डिस्ट्रीब्यूटर्स को लीज़ पर गोदाम।';
+
+  @override
+  String get bdBokaroDairySolarTitle => 'बोकारो सोलर और डेयरी फार्म';
+
+  @override
+  String get bdBokaroDairySolarDesc =>
+      'स्टील सिटी में दूध आपूर्ति करने वाला सोलर डेयरी फार्म।';
+
+  @override
+  String get bdDeogharGuestHouseTitle => 'देवघर तीर्थ यात्री गेस्ट हाउस';
+
+  @override
+  String get bdDeogharGuestHouseDesc =>
+      'बैद्यनाथ धाम के पास सालभर कमाई वाला गेस्ट हाउस।';
+
+  @override
+  String get ddRanchiTripTitle => 'रांची वीकेंड ट्रिप';
+
+  @override
+  String get ddRanchiTripDesc =>
+      'हुंडरू और जोन्हा फॉल घूमने व रिसॉर्ट का खर्च।';
+
+  @override
+  String get ddDurgaPujaTitle => 'दुर्गा पूजा फैमिली शॉपिंग';
+
+  @override
+  String get ddDurgaPujaDesc =>
+      'त्योहार के कपड़े, पंडाल दर्शन और रिश्तेदारों के उपहार।';
+
+  @override
+  String get ddJamshedpurPartyTitle => 'जुबली पार्क सेलिब्रेशन';
+
+  @override
+  String get ddJamshedpurPartyDesc =>
+      'जमशेदपुर में परिवार के साथ भव्य डिनर और जश्न।';
+
+  @override
+  String get mkJharkhandBoomTitle => 'झारखंड प्रॉपर्टी उछाल';
+
+  @override
+  String get mkJharkhandBoomDesc =>
+      'रांची/जमशेदपुर के फ्लैट के लिए ₹34,00,000 का ऑफर।';
+
+  @override
+  String get mkMetalRallyTitle => 'मेटल सेक्टर रैली';
+
+  @override
+  String get mkMetalRallyDesc =>
+      'स्टील व इक्विटी शेयर के लिए ₹480 प्रति शेयर की बोली।';
+
+  @override
+  String get mkIndustrialBuyoutTitle => 'इंडस्ट्रियल हब बायआउट';
+
+  @override
+  String get mkIndustrialBuyoutDesc =>
+      'किसी भी व्यापार हिस्सेदारी के लिए ₹12,00,000 का ऑफर।';
 }

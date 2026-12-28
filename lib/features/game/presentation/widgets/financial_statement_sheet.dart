@@ -43,7 +43,7 @@ class FinancialStatementSheet extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${player.name} — ${resolveL10nKey(l10n, player.professionTitleKey)}',
+                      '${player.isBot ? '${player.name} [${l10n.aiBadge}]' : player.name} — ${resolveL10nKey(l10n, player.professionTitleKey)}',
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   ),
