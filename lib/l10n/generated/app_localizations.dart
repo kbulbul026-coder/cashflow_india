@@ -1525,6 +1525,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Strategic group offering ₹12,00,000 for any business stake.'**
   String get mkIndustrialBuyoutDesc;
+
+  /// No description provided for @profJanitor.
+  ///
+  /// In en, this message translates to:
+  /// **'Janitor'**
+  String get profJanitor;
+
+  /// No description provided for @profSecretary.
+  ///
+  /// In en, this message translates to:
+  /// **'Secretary'**
+  String get profSecretary;
+
+  /// No description provided for @profTruckDriver.
+  ///
+  /// In en, this message translates to:
+  /// **'Truck Driver'**
+  String get profTruckDriver;
+
+  /// No description provided for @randomProfession.
+  ///
+  /// In en, this message translates to:
+  /// **'Random Profession'**
+  String get randomProfession;
+
+  /// No description provided for @randomProfessionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A profession will be assigned randomly when the game starts.'**
+  String get randomProfessionHint;
 }
 
 class _AppLocalizationsDelegate

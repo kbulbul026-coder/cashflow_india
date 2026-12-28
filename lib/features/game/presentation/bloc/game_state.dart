@@ -19,6 +19,8 @@ class LobbyPlayerDraft {
     this.isBot = false,
   });
 
+  static const String randomProfessionId = 'random';
+
   final String name;
   final int colorValue;
   final String professionId;

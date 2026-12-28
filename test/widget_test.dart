@@ -28,6 +28,16 @@ void main() {
     await tester.tap(find.text('1 Player (Solo)'));
     await tester.pumpAndSettle();
 
+    expect(find.textContaining('Total Expenses:'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('profession_dropdown_0')));
+    await tester.pumpAndSettle();
+    expect(find.text('Random Profession'), findsWidgets);
+    expect(find.textContaining('Janitor'), findsOneWidget);
+    expect(find.textContaining('Secretary'), findsOneWidget);
+    expect(find.textContaining('Truck Driver'), findsOneWidget);
+    await tester.tap(find.textContaining('Janitor').last);
+    await tester.pumpAndSettle();
+
     await tester.ensureVisible(find.byKey(const Key('start_game_button')));
     await tester.tap(find.byKey(const Key('start_game_button')));
     await tester.pumpAndSettle();

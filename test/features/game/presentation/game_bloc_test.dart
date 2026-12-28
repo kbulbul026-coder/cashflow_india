@@ -85,6 +85,33 @@ void main() {
         expect(bloc.state.lobbyDrafts.every((d) => !d.isBot), isTrue);
       },
     );
+
+    blocTest<GameBloc, GameState>(
+      'assigns selected low-expense profession and resolves randomProfessionId',
+      build: () => GameBloc(
+        randomIndexPicker: (_) => 6, // janitor index
+      ),
+      act: (bloc) => bloc
+        ..add(
+          const LobbyPlayerUpdated(
+            index: 0,
+            professionId: LobbyPlayerDraft.randomProfessionId,
+          ),
+        )
+        ..add(
+          const LobbyPlayerUpdated(
+            index: 1,
+            professionId: 'truck_driver',
+          ),
+        )
+        ..add(const GameStarted()),
+      verify: (bloc) {
+        expect(bloc.state.players[0].professionId, 'janitor');
+        expect(bloc.state.players[0].statement.totalExpenses, 16000);
+        expect(bloc.state.players[1].professionId, 'truck_driver');
+        expect(bloc.state.players[1].statement.totalExpenses, 33000);
+      },
+    );
   });
 
   group('GameBloc Gameplay', () {

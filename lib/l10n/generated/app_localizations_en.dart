@@ -767,4 +767,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mkIndustrialBuyoutDesc =>
       'Strategic group offering ₹12,00,000 for any business stake.';
+
+  @override
+  String get profJanitor => 'Janitor';
+
+  @override
+  String get profSecretary => 'Secretary';
+
+  @override
+  String get profTruckDriver => 'Truck Driver';
+
+  @override
+  String get randomProfession => 'Random Profession';
+
+  @override
+  String get randomProfessionHint =>
+      'A profession will be assigned randomly when the game starts.';
 }

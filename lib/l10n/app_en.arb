@@ -237,5 +237,10 @@
   "mkMetalRallyTitle": "Metal Sector Rally",
   "mkMetalRallyDesc": "Institutions bidding ₹480 per share for steel & equity holdings.",
   "mkIndustrialBuyoutTitle": "Industrial Hub Buyout",
-  "mkIndustrialBuyoutDesc": "Strategic group offering ₹12,00,000 for any business stake."
+  "mkIndustrialBuyoutDesc": "Strategic group offering ₹12,00,000 for any business stake.",
+  "profJanitor": "Janitor",
+  "profSecretary": "Secretary",
+  "profTruckDriver": "Truck Driver",
+  "randomProfession": "Random Profession",
+  "randomProfessionHint": "A profession will be assigned randomly when the game starts."
 }

@@ -746,4 +746,20 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get mkIndustrialBuyoutDesc =>
       'किसी भी व्यापार हिस्सेदारी के लिए ₹12,00,000 का ऑफर।';
+
+  @override
+  String get profJanitor => 'सफाई कर्मी';
+
+  @override
+  String get profSecretary => 'ऑफिस सेक्रेटरी';
+
+  @override
+  String get profTruckDriver => 'ट्रक ड्राइवर';
+
+  @override
+  String get randomProfession => 'यादृच्छिक पेशा';
+
+  @override
+  String get randomProfessionHint =>
+      'खेल शुरू होने पर एक पेशा अपने आप चुना जाएगा।';
 }

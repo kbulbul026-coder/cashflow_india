@@ -132,11 +132,15 @@ class _PlayerDraftCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<GameBloc>();
-    final selectedProf = GameCatalog.professions.firstWhere(
-      (p) => p.id == draft.professionId,
-      orElse: () => GameCatalog.professions.first,
-    );
-    final statement = selectedProf.toInitialStatement();
+    final isRandomProf =
+        draft.professionId == LobbyPlayerDraft.randomProfessionId;
+    final selectedProf = isRandomProf
+        ? null
+        : GameCatalog.professions.firstWhere(
+            (p) => p.id == draft.professionId,
+            orElse: () => GameCatalog.professions.first,
+          );
+    final statement = selectedProf?.toInitialStatement();
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -210,12 +214,17 @@ class _PlayerDraftCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
+              key: Key('profession_dropdown_$index'),
               initialValue: draft.professionId,
               decoration: InputDecoration(
                 labelText: l10n.profession,
                 isDense: true,
               ),
               items: [
+                DropdownMenuItem<String>(
+                  value: LobbyPlayerDraft.randomProfessionId,
+                  child: Text(l10n.randomProfession),
+                ),
                 for (final prof in GameCatalog.professions)
                   DropdownMenuItem<String>(
                     value: prof.id,
@@ -234,9 +243,12 @@ class _PlayerDraftCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              '${l10n.initialSavings}: ${formatInr(selectedProf.initialSavings)} • '
-              '${l10n.monthlyCashFlow}: ${formatInr(statement.monthlyCashFlow)} • '
-              '${l10n.perChild}: ${formatInr(selectedProf.perChildExpense)}',
+              isRandomProf
+                  ? l10n.randomProfessionHint
+                  : '${l10n.initialSavings}: ${formatInr(selectedProf!.initialSavings)} • '
+                      '${l10n.totalExpenses}: ${formatInr(statement!.totalExpenses)} • '
+                      '${l10n.monthlyCashFlow}: ${formatInr(statement.monthlyCashFlow)} • '
+                      '${l10n.perChild}: ${formatInr(selectedProf.perChildExpense)}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 10),

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -20,9 +21,11 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     GameState? initialState,
     DiceRoller? diceRoller,
     SoundService? soundService,
+    int Function(int max)? randomIndexPicker,
     this.aiTurnDelay = const Duration(milliseconds: 800),
   })  : _diceRoller = diceRoller ?? RandomDiceRoller(),
         _soundService = soundService ?? NoopSoundService(),
+        _randomIndexPicker = randomIndexPicker ?? Random().nextInt,
         super(initialState ?? defaultLobbyState()) {
     on<LobbyPlayerAdded>(_onLobbyPlayerAdded);
     on<LobbyPlayerRemoved>(_onLobbyPlayerRemoved);
@@ -46,6 +49,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
   final DiceRoller _diceRoller;
   final SoundService _soundService;
+  final int Function(int max) _randomIndexPicker;
   final Duration aiTurnDelay;
   Timer? _aiTimer;
   int _smallDealIndex = 0;
@@ -108,6 +112,11 @@ class GameBloc extends Bloc<GameEvent, GameState> {
   }
 
   Profession _professionById(String id) {
+    if (id == LobbyPlayerDraft.randomProfessionId) {
+      final index = _randomIndexPicker(GameCatalog.professions.length) %
+          GameCatalog.professions.length;
+      return GameCatalog.professions[index];
+    }
     return GameCatalog.professions.firstWhere(
       (p) => p.id == id,
       orElse: () => GameCatalog.professions.first,
