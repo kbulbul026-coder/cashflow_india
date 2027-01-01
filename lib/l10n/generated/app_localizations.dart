@@ -1555,6 +1555,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A profession will be assigned randomly when the game starts.'**
   String get randomProfessionHint;
+
+  /// No description provided for @tabGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get tabGame;
+
+  /// No description provided for @tabDailyTracker.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Tracker'**
+  String get tabDailyTracker;
+
+  /// No description provided for @resumeSavedGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume Saved Game'**
+  String get resumeSavedGame;
+
+  /// No description provided for @hardMode202Title.
+  ///
+  /// In en, this message translates to:
+  /// **'CASHFLOW 202 (Hard Mode)'**
+  String get hardMode202Title;
+
+  /// No description provided for @hardMode202Subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Win requires +₹50,00,000/mo Fast Track cash flow AND your Dream (or 2 other Dreams).'**
+  String get hardMode202Subtitle;
+
+  /// No description provided for @practiceModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Statement Practice Mode'**
+  String get practiceModeTitle;
+
+  /// No description provided for @practiceModeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your new Monthly Cash Flow after buying deals, selling assets, or paying Doodads.'**
+  String get practiceModeSubtitle;
+
+  /// No description provided for @wonByHardMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed CASHFLOW 202! Hit +₹50,00,000/mo AND achieved your Dream goal!'**
+  String get wonByHardMode;
+
+  /// No description provided for @dailyTrackerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Finance Tracker'**
+  String get dailyTrackerTitle;
+
+  /// No description provided for @trackerAddShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get trackerAddShort;
+
+  /// No description provided for @trackerAddTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Transaction'**
+  String get trackerAddTransaction;
+
+  /// No description provided for @trackerEditTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Transaction'**
+  String get trackerEditTransaction;
+
+  /// No description provided for @trackerTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get trackerTitleLabel;
+
+  /// No description provided for @trackerAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (₹)'**
+  String get trackerAmountLabel;
+
+  /// No description provided for @trackerCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get trackerCategoryLabel;
+
+  /// No description provided for @trackerDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get trackerDateLabel;
+
+  /// No description provided for @trackerNotesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get trackerNotesLabel;
+
+  /// No description provided for @trackerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get trackerSave;
+
+  /// No description provided for @trackerDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get trackerDelete;
+
+  /// No description provided for @trackerDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Transaction?'**
+  String get trackerDeleteTitle;
+
+  /// No description provided for @trackerDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction will be removed permanently.'**
+  String get trackerDeleteMessage;
+
+  /// No description provided for @trackerRequiredError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a title.'**
+  String get trackerRequiredError;
+
+  /// No description provided for @trackerAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive rupee amount.'**
+  String get trackerAmountError;
+
+  /// No description provided for @trackerEarnedIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned Income'**
+  String get trackerEarnedIncome;
+
+  /// No description provided for @trackerPassiveIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Passive Income'**
+  String get trackerPassiveIncome;
+
+  /// No description provided for @trackerExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get trackerExpenses;
+
+  /// No description provided for @trackerAssetPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset Purchase'**
+  String get trackerAssetPurchase;
+
+  /// No description provided for @trackerCurrentBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Balance'**
+  String get trackerCurrentBalance;
+
+  /// No description provided for @trackerChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Flow Breakdown'**
+  String get trackerChartTitle;
+
+  /// No description provided for @trackerPieChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pie'**
+  String get trackerPieChart;
+
+  /// No description provided for @trackerBarChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get trackerBarChart;
+
+  /// No description provided for @trackerNoChartData.
+  ///
+  /// In en, this message translates to:
+  /// **'Add transactions to visualize your finances.'**
+  String get trackerNoChartData;
+
+  /// No description provided for @trackerSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search title or notes...'**
+  String get trackerSearchHint;
+
+  /// No description provided for @trackerAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get trackerAllCategories;
+
+  /// No description provided for @trackerFilterDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get trackerFilterDate;
+
+  /// No description provided for @trackerFilterMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get trackerFilterMonth;
+
+  /// No description provided for @trackerClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get trackerClearFilters;
+
+  /// No description provided for @trackerEmptyList.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions found.'**
+  String get trackerEmptyList;
 }
 
 class _AppLocalizationsDelegate

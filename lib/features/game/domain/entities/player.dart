@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'balance_sheet.dart';
 import 'financial_statement.dart';
 
@@ -23,6 +25,7 @@ class Player {
     this.fastTrackCashFlowDay = 0,
     this.fastTrackAddedCashFlow = 0,
     this.boughtDream = false,
+    this.boughtDreamIds = const <String>[],
     this.isBot = false,
   });
 
@@ -44,10 +47,14 @@ class Player {
   final int fastTrackCashFlowDay;
   final int fastTrackAddedCashFlow;
   final bool boughtDream;
+  final List<String> boughtDreamIds;
   final bool isBot;
 
   int get fastTrackTotalMonthlyIncome =>
       fastTrackCashFlowDay + fastTrackAddedCashFlow;
+
+  int get otherDreamsBoughtCount =>
+      boughtDreamIds.where((id) => id != dreamId).length;
 
   bool get hasWon => boughtDream || fastTrackAddedCashFlow >= 5000000;
 
@@ -70,6 +77,7 @@ class Player {
     int? fastTrackCashFlowDay,
     int? fastTrackAddedCashFlow,
     bool? boughtDream,
+    List<String>? boughtDreamIds,
     bool? isBot,
   }) {
     return Player(
@@ -94,6 +102,7 @@ class Player {
       fastTrackAddedCashFlow:
           fastTrackAddedCashFlow ?? this.fastTrackAddedCashFlow,
       boughtDream: boughtDream ?? this.boughtDream,
+      boughtDreamIds: boughtDreamIds ?? this.boughtDreamIds,
       isBot: isBot ?? this.isBot,
     );
   }
@@ -120,6 +129,7 @@ class Player {
         other.fastTrackCashFlowDay == fastTrackCashFlowDay &&
         other.fastTrackAddedCashFlow == fastTrackAddedCashFlow &&
         other.boughtDream == boughtDream &&
+        listEquals(other.boughtDreamIds, boughtDreamIds) &&
         other.isBot == isBot;
   }
 
@@ -143,6 +153,69 @@ class Player {
         fastTrackCashFlowDay,
         fastTrackAddedCashFlow,
         boughtDream,
+        Object.hashAll(boughtDreamIds),
         isBot,
       );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'name': name,
+        'colorValue': colorValue,
+        'professionId': professionId,
+        'professionTitleKey': professionTitleKey,
+        'dreamId': dreamId,
+        'dreamTitleKey': dreamTitleKey,
+        'dreamCost': dreamCost,
+        'track': track.name,
+        'boardPosition': boardPosition,
+        'cashOnHand': cashOnHand,
+        'statement': statement.toJson(),
+        'balanceSheet': balanceSheet.toJson(),
+        'charityTurnsRemaining': charityTurnsRemaining,
+        'downsizedTurnsRemaining': downsizedTurnsRemaining,
+        'fastTrackCashFlowDay': fastTrackCashFlowDay,
+        'fastTrackAddedCashFlow': fastTrackAddedCashFlow,
+        'boughtDream': boughtDream,
+        'boughtDreamIds': boughtDreamIds,
+        'isBot': isBot,
+      };
+
+  factory Player.fromJson(Map<String, dynamic> json) {
+    final dreamIds = (json['boughtDreamIds'] as List<dynamic>? ?? const <dynamic>[])
+        .map((e) => e as String)
+        .toList(growable: false);
+    return Player(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      colorValue: (json['colorValue'] as num).toInt(),
+      professionId: json['professionId'] as String,
+      professionTitleKey: json['professionTitleKey'] as String,
+      dreamId: json['dreamId'] as String,
+      dreamTitleKey: json['dreamTitleKey'] as String,
+      dreamCost: (json['dreamCost'] as num).toInt(),
+      track: TrackType.values.firstWhere(
+        (t) => t.name == json['track'],
+        orElse: () => TrackType.ratRace,
+      ),
+      boardPosition: (json['boardPosition'] as num).toInt(),
+      cashOnHand: (json['cashOnHand'] as num).toInt(),
+      statement: FinancialStatement.fromJson(
+        json['statement'] as Map<String, dynamic>,
+      ),
+      balanceSheet: BalanceSheet.fromJson(
+        json['balanceSheet'] as Map<String, dynamic>,
+      ),
+      charityTurnsRemaining:
+          (json['charityTurnsRemaining'] as num?)?.toInt() ?? 0,
+      downsizedTurnsRemaining:
+          (json['downsizedTurnsRemaining'] as num?)?.toInt() ?? 0,
+      fastTrackCashFlowDay:
+          (json['fastTrackCashFlowDay'] as num?)?.toInt() ?? 0,
+      fastTrackAddedCashFlow:
+          (json['fastTrackAddedCashFlow'] as num?)?.toInt() ?? 0,
+      boughtDream: json['boughtDream'] as bool? ?? false,
+      boughtDreamIds: dreamIds,
+      isBot: json['isBot'] as bool? ?? false,
+    );
+  }
 }

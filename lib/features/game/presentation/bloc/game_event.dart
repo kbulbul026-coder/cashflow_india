@@ -45,6 +45,24 @@ final class GameAiStepRequested extends GameEvent {
   const GameAiStepRequested();
 }
 
+final class LobbySettingsUpdated extends GameEvent {
+  const LobbySettingsUpdated({
+    this.isHardMode202,
+    this.practiceStatementMode,
+  });
+
+  final bool? isHardMode202;
+  final bool? practiceStatementMode;
+}
+
+final class GameSavedCheckRequested extends GameEvent {
+  const GameSavedCheckRequested();
+}
+
+final class GameResumed extends GameEvent {
+  const GameResumed();
+}
+
 final class GameStarted extends GameEvent {
   const GameStarted();
 }

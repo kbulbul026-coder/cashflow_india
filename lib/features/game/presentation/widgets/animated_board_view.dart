@@ -30,7 +30,7 @@ class AnimatedBoardView extends StatefulWidget {
 class _AnimatedBoardViewState extends State<AnimatedBoardView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late Animation<double> _animation;
+  late final Animation<double> _animation;
   String? _animatingPlayerId;
   int _animFrom = 0;
   int _animSteps = 0;
@@ -54,9 +54,11 @@ class _AnimatedBoardViewState extends State<AnimatedBoardView>
     if (widget.moveSequence != oldWidget.moveSequence &&
         widget.lastMovedPlayerId != null &&
         widget.lastMoveSteps > 0) {
-      _animatingPlayerId = widget.lastMovedPlayerId;
-      _animFrom = widget.lastMoveFromPosition;
-      _animSteps = widget.lastMoveSteps;
+      setState(() {
+        _animatingPlayerId = widget.lastMovedPlayerId;
+        _animFrom = widget.lastMoveFromPosition;
+        _animSteps = widget.lastMoveSteps;
+      });
       _controller
         ..stop()
         ..forward(from: 0);
@@ -71,24 +73,20 @@ class _AnimatedBoardViewState extends State<AnimatedBoardView>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        final animatedPositions = <String, double>{};
-        if (_controller.isAnimating && _animatingPlayerId != null) {
-          animatedPositions[_animatingPlayerId!] =
-              _animFrom + (_animSteps * _animation.value);
-        }
-        return CustomPaint(
-          painter: TwoTrackBoardPainter(
-            players: widget.players,
-            animatedPositions: animatedPositions,
-            activePlayerId: widget.activePlayerId,
-          ),
-          child: child,
-        );
-      },
-      child: Center(child: widget.centerChild),
+    // RepaintBoundary + CustomPainter(repaint: _animation) repaints only the
+    // canvas layer each frame with zero widget tree rebuilds.
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: TwoTrackBoardPainter(
+          players: widget.players,
+          animation: _animation,
+          animatingPlayerId: _animatingPlayerId,
+          animFromPosition: _animFrom,
+          animSteps: _animSteps,
+          activePlayerId: widget.activePlayerId,
+        ),
+        child: Center(child: widget.centerChild),
+      ),
     );
   }
 }

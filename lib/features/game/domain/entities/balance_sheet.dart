@@ -61,6 +61,35 @@ class OwnedAsset {
         monthlyCashFlow,
         shares,
       );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'cardId': cardId,
+        'titleKey': titleKey,
+        'category': category.name,
+        'cost': cost,
+        'downPayment': downPayment,
+        'mortgage': mortgage,
+        'monthlyCashFlow': monthlyCashFlow,
+        'shares': shares,
+      };
+
+  factory OwnedAsset.fromJson(Map<String, dynamic> json) {
+    return OwnedAsset(
+      id: json['id'] as String,
+      cardId: json['cardId'] as String,
+      titleKey: json['titleKey'] as String,
+      category: AssetCategory.values.firstWhere(
+        (c) => c.name == json['category'],
+        orElse: () => AssetCategory.business,
+      ),
+      cost: (json['cost'] as num).toInt(),
+      downPayment: (json['downPayment'] as num).toInt(),
+      mortgage: (json['mortgage'] as num).toInt(),
+      monthlyCashFlow: (json['monthlyCashFlow'] as num).toInt(),
+      shares: (json['shares'] as num?)?.toInt() ?? 1,
+    );
+  }
 }
 
 class LiabilityEntry {
@@ -101,6 +130,27 @@ class LiabilityEntry {
 
   @override
   int get hashCode => Object.hash(id, titleKey, amount, type, linkedAssetId);
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id,
+        'titleKey': titleKey,
+        'amount': amount,
+        'type': type.name,
+        'linkedAssetId': linkedAssetId,
+      };
+
+  factory LiabilityEntry.fromJson(Map<String, dynamic> json) {
+    return LiabilityEntry(
+      id: json['id'] as String,
+      titleKey: json['titleKey'] as String,
+      amount: (json['amount'] as num).toInt(),
+      type: LiabilityType.values.firstWhere(
+        (t) => t.name == json['type'],
+        orElse: () => LiabilityType.bankLoan,
+      ),
+      linkedAssetId: json['linkedAssetId'] as String?,
+    );
+  }
 }
 
 class BalanceSheet {
@@ -142,4 +192,24 @@ class BalanceSheet {
         Object.hashAll(assets),
         Object.hashAll(liabilities),
       );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'assets': assets.map((a) => a.toJson()).toList(growable: false),
+        'liabilities':
+            liabilities.map((l) => l.toJson()).toList(growable: false),
+      };
+
+  factory BalanceSheet.fromJson(Map<String, dynamic> json) {
+    final assetsJson = (json['assets'] as List<dynamic>? ?? const <dynamic>[]);
+    final liabilitiesJson =
+        (json['liabilities'] as List<dynamic>? ?? const <dynamic>[]);
+    return BalanceSheet(
+      assets: assetsJson
+          .map((e) => OwnedAsset.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false),
+      liabilities: liabilitiesJson
+          .map((e) => LiabilityEntry.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false),
+    );
+  }
 }

@@ -762,4 +762,121 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get randomProfessionHint =>
       'खेल शुरू होने पर एक पेशा अपने आप चुना जाएगा।';
+
+  @override
+  String get tabGame => 'खेल';
+
+  @override
+  String get tabDailyTracker => 'दैनिक ट्रैकर';
+
+  @override
+  String get resumeSavedGame => 'सहेजा गया खेल जारी रखें';
+
+  @override
+  String get hardMode202Title => 'कैशफ्लो 202 (कठिन मोड)';
+
+  @override
+  String get hardMode202Subtitle =>
+      'जीत के लिए +₹50,00,000/माह फास्ट ट्रैक आय और आपका सपना (या 2 अन्य सपने) आवश्यक हैं।';
+
+  @override
+  String get practiceModeTitle => 'सक्रिय विवरण अभ्यास मोड';
+
+  @override
+  String get practiceModeSubtitle =>
+      'डील खरीदने, संपत्ति बेचने या डूडैड चुकाने के बाद नया मासिक नकदी प्रवाह सत्यापित करें।';
+
+  @override
+  String get wonByHardMode =>
+      'कैशफ्लो 202 पूरा किया! +₹50,00,000/माह आय और सपना दोनों हासिल किए!';
+
+  @override
+  String get dailyTrackerTitle => 'दैनिक वित्त ट्रैकर';
+
+  @override
+  String get trackerAddShort => 'जोड़ें';
+
+  @override
+  String get trackerAddTransaction => 'लेन-देन जोड़ें';
+
+  @override
+  String get trackerEditTransaction => 'लेन-देन संपादित करें';
+
+  @override
+  String get trackerTitleLabel => 'शीर्षक';
+
+  @override
+  String get trackerAmountLabel => 'राशि (₹)';
+
+  @override
+  String get trackerCategoryLabel => 'श्रेणी';
+
+  @override
+  String get trackerDateLabel => 'तारीख';
+
+  @override
+  String get trackerNotesLabel => 'नोट्स (वैकल्पिक)';
+
+  @override
+  String get trackerSave => 'सहेजें';
+
+  @override
+  String get trackerDelete => 'हटाएं';
+
+  @override
+  String get trackerDeleteTitle => 'लेन-देन हटाएं?';
+
+  @override
+  String get trackerDeleteMessage => 'यह लेन-देन स्थायी रूप से हटा दिया जाएगा।';
+
+  @override
+  String get trackerRequiredError => 'कृपया शीर्षक दर्ज करें।';
+
+  @override
+  String get trackerAmountError => 'सही राशि (₹) दर्ज करें।';
+
+  @override
+  String get trackerEarnedIncome => 'अर्जित आय';
+
+  @override
+  String get trackerPassiveIncome => 'निष्क्रिय आय';
+
+  @override
+  String get trackerExpenses => 'खर्च';
+
+  @override
+  String get trackerAssetPurchase => 'संपत्ति खरीद';
+
+  @override
+  String get trackerCurrentBalance => 'वर्तमान शेष';
+
+  @override
+  String get trackerChartTitle => 'नकदी प्रवाह विश्लेषण';
+
+  @override
+  String get trackerPieChart => 'पाई';
+
+  @override
+  String get trackerBarChart => 'बार';
+
+  @override
+  String get trackerNoChartData => 'चार्ट देखने के लिए लेन-देन जोड़ें।';
+
+  @override
+  String get trackerSearchHint => 'शीर्षक या नोट्स खोजें...';
+
+  @override
+  String get trackerAllCategories => 'सभी';
+
+  @override
+  String get trackerFilterDate => 'तारीख';
+
+  @override
+  String get trackerFilterMonth => 'महीना';
+
+  @override
+  String get trackerClearFilters => 'साफ़ करें';
+
+  @override
+  String get trackerEmptyList => 'कोई लेन-देन नहीं मिला।';
 }

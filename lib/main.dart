@@ -3,11 +3,15 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/audio/sound_service.dart';
 import 'core/localization/locale_cubit.dart';
+import 'features/game/data/repositories/local_game_storage_repository.dart';
+import 'features/game/domain/repositories/game_storage_repository.dart';
 import 'features/game/presentation/bloc/game_bloc.dart';
-import 'features/game/presentation/bloc/game_state.dart';
-import 'features/game/presentation/pages/game_page.dart';
-import 'features/game/presentation/pages/lobby_page.dart';
-import 'features/game/presentation/pages/winner_page.dart';
+import 'features/game/presentation/bloc/game_event.dart';
+import 'features/main_shell_page.dart';
+import 'features/tracker/data/repositories/local_transaction_repository.dart';
+import 'features/tracker/domain/repositories/transaction_repository.dart';
+import 'features/tracker/presentation/bloc/tracker_bloc.dart';
+import 'features/tracker/presentation/bloc/tracker_event.dart';
 import 'l10n/generated/app_localizations.dart';
 
 void main() {
@@ -15,9 +19,16 @@ void main() {
 }
 
 class CashflowIndiaApp extends StatefulWidget {
-  const CashflowIndiaApp({super.key, this.soundService});
+  const CashflowIndiaApp({
+    super.key,
+    this.soundService,
+    this.gameStorageRepository,
+    this.transactionRepository,
+  });
 
   final SoundService? soundService;
+  final GameStorageRepository? gameStorageRepository;
+  final TransactionRepository? transactionRepository;
 
   @override
   State<CashflowIndiaApp> createState() => _CashflowIndiaAppState();
@@ -26,12 +37,18 @@ class CashflowIndiaApp extends StatefulWidget {
 class _CashflowIndiaAppState extends State<CashflowIndiaApp> {
   late final SoundService _soundService;
   late final bool _ownsSoundService;
+  late final GameStorageRepository _gameStorageRepository;
+  late final TransactionRepository _transactionRepository;
 
   @override
   void initState() {
     super.initState();
     _ownsSoundService = widget.soundService == null;
     _soundService = widget.soundService ?? AudioPlayerSoundService();
+    _gameStorageRepository =
+        widget.gameStorageRepository ?? LocalGameStorageRepository();
+    _transactionRepository =
+        widget.transactionRepository ?? LocalTransactionRepository();
   }
 
   @override
@@ -49,7 +66,14 @@ class _CashflowIndiaAppState extends State<CashflowIndiaApp> {
         BlocProvider<LocaleCubit>(create: (_) => LocaleCubit()),
         BlocProvider<SoundCubit>(create: (_) => SoundCubit(_soundService)),
         BlocProvider<GameBloc>(
-          create: (_) => GameBloc(soundService: _soundService),
+          create: (_) => GameBloc(
+            soundService: _soundService,
+            storageRepository: _gameStorageRepository,
+          )..add(const GameSavedCheckRequested()),
+        ),
+        BlocProvider<TrackerBloc>(
+          create: (_) => TrackerBloc(repository: _transactionRepository)
+            ..add(const TrackerLoaded()),
         ),
       ],
       child: BlocBuilder<LocaleCubit, Locale>(
@@ -65,16 +89,7 @@ class _CashflowIndiaAppState extends State<CashflowIndiaApp> {
             theme: ThemeData(
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
             ),
-            home: BlocBuilder<GameBloc, GameState>(
-              buildWhen: (prev, curr) => prev.phase != curr.phase,
-              builder: (context, state) {
-                return switch (state.phase) {
-                  GamePhase.lobby => const LobbyPage(),
-                  GamePhase.playing => const GamePage(),
-                  GamePhase.gameOver => const WinnerPage(),
-                };
-              },
-            ),
+            home: const MainShellPage(),
           );
         },
       ),

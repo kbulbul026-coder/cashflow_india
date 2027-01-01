@@ -47,7 +47,22 @@ class LobbyPage extends StatelessWidget {
                       l10n.lobbySubtitle,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
-                    const SizedBox(height: 12),
+                    if (state.hasSavedGame) ...[
+                      Card(
+                        color: Colors.teal.shade50,
+                        child: ListTile(
+                          leading: const Icon(Icons.restore),
+                          title: Text(l10n.resumeSavedGame),
+                          trailing: FilledButton.tonal(
+                            key: const Key('resume_game_button'),
+                            onPressed: () => bloc.add(const GameResumed()),
+                            child: Text(l10n.continueBtn),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                    const SizedBox(height: 8),
                     SegmentedButton<LobbyMode>(
                       key: const Key('lobby_mode_toggle'),
                       segments: [
@@ -72,7 +87,33 @@ class LobbyPage extends StatelessWidget {
                         LobbyModeSelected(selection.first),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 8),
+                    Card(
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            key: const Key('hard_mode_202_toggle'),
+                            title: Text(l10n.hardMode202Title),
+                            subtitle: Text(l10n.hardMode202Subtitle),
+                            value: state.isHardMode202,
+                            onChanged: (val) => bloc.add(
+                              LobbySettingsUpdated(isHardMode202: val),
+                            ),
+                          ),
+                          const Divider(height: 1),
+                          SwitchListTile(
+                            key: const Key('practice_mode_toggle'),
+                            title: Text(l10n.practiceModeTitle),
+                            subtitle: Text(l10n.practiceModeSubtitle),
+                            value: state.practiceStatementMode,
+                            onChanged: (val) => bloc.add(
+                              LobbySettingsUpdated(practiceStatementMode: val),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
                     for (var i = 0; i < drafts.length; i++)
                       _PlayerDraftCard(
                         index: i,

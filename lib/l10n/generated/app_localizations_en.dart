@@ -783,4 +783,123 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get randomProfessionHint =>
       'A profession will be assigned randomly when the game starts.';
+
+  @override
+  String get tabGame => 'Game';
+
+  @override
+  String get tabDailyTracker => 'Daily Tracker';
+
+  @override
+  String get resumeSavedGame => 'Resume Saved Game';
+
+  @override
+  String get hardMode202Title => 'CASHFLOW 202 (Hard Mode)';
+
+  @override
+  String get hardMode202Subtitle =>
+      'Win requires +₹50,00,000/mo Fast Track cash flow AND your Dream (or 2 other Dreams).';
+
+  @override
+  String get practiceModeTitle => 'Active Statement Practice Mode';
+
+  @override
+  String get practiceModeSubtitle =>
+      'Verify your new Monthly Cash Flow after buying deals, selling assets, or paying Doodads.';
+
+  @override
+  String get wonByHardMode =>
+      'Completed CASHFLOW 202! Hit +₹50,00,000/mo AND achieved your Dream goal!';
+
+  @override
+  String get dailyTrackerTitle => 'Daily Finance Tracker';
+
+  @override
+  String get trackerAddShort => 'Add';
+
+  @override
+  String get trackerAddTransaction => 'Add Transaction';
+
+  @override
+  String get trackerEditTransaction => 'Edit Transaction';
+
+  @override
+  String get trackerTitleLabel => 'Title';
+
+  @override
+  String get trackerAmountLabel => 'Amount (₹)';
+
+  @override
+  String get trackerCategoryLabel => 'Category';
+
+  @override
+  String get trackerDateLabel => 'Date';
+
+  @override
+  String get trackerNotesLabel => 'Notes (optional)';
+
+  @override
+  String get trackerSave => 'Save';
+
+  @override
+  String get trackerDelete => 'Delete';
+
+  @override
+  String get trackerDeleteTitle => 'Delete Transaction?';
+
+  @override
+  String get trackerDeleteMessage =>
+      'This transaction will be removed permanently.';
+
+  @override
+  String get trackerRequiredError => 'Please enter a title.';
+
+  @override
+  String get trackerAmountError => 'Enter a positive rupee amount.';
+
+  @override
+  String get trackerEarnedIncome => 'Earned Income';
+
+  @override
+  String get trackerPassiveIncome => 'Passive Income';
+
+  @override
+  String get trackerExpenses => 'Expenses';
+
+  @override
+  String get trackerAssetPurchase => 'Asset Purchase';
+
+  @override
+  String get trackerCurrentBalance => 'Current Balance';
+
+  @override
+  String get trackerChartTitle => 'Cash Flow Breakdown';
+
+  @override
+  String get trackerPieChart => 'Pie';
+
+  @override
+  String get trackerBarChart => 'Bar';
+
+  @override
+  String get trackerNoChartData =>
+      'Add transactions to visualize your finances.';
+
+  @override
+  String get trackerSearchHint => 'Search title or notes...';
+
+  @override
+  String get trackerAllCategories => 'All';
+
+  @override
+  String get trackerFilterDate => 'Date';
+
+  @override
+  String get trackerFilterMonth => 'Month';
+
+  @override
+  String get trackerClearFilters => 'Clear';
+
+  @override
+  String get trackerEmptyList => 'No transactions found.';
 }

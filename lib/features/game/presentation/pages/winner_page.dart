@@ -17,9 +17,11 @@ class WinnerPage extends StatelessWidget {
     return BlocBuilder<GameBloc, GameState>(
       builder: (context, state) {
         final winner = state.winner;
-        final reasonText = state.winReason == WinReason.dreamPurchased
-            ? l10n.wonByDream
-            : l10n.wonByCashFlow;
+        final reasonText = switch (state.winReason) {
+          WinReason.dreamPurchased => l10n.wonByDream,
+          WinReason.hardModeComplete => l10n.wonByHardMode,
+          _ => l10n.wonByCashFlow,
+        };
 
         return Scaffold(
           appBar: AppBar(title: Text(l10n.appTitle)),

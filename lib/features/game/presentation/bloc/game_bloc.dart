@@ -5,11 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/audio/sound_service.dart';
 import '../../data/game_catalog.dart';
+import '../../data/repositories/local_game_storage_repository.dart';
 import '../../domain/entities/board_space.dart';
 import '../../domain/entities/deal_card.dart';
 import '../../domain/entities/dream.dart';
 import '../../domain/entities/player.dart';
 import '../../domain/entities/profession.dart';
+import '../../domain/repositories/game_storage_repository.dart';
 import '../../domain/services/ai_decision_engine.dart';
 import '../../domain/services/dice_roller.dart';
 import '../../domain/services/game_calculator.dart';
@@ -21,16 +23,21 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     GameState? initialState,
     DiceRoller? diceRoller,
     SoundService? soundService,
+    GameStorageRepository? storageRepository,
     int Function(int max)? randomIndexPicker,
     this.aiTurnDelay = const Duration(milliseconds: 800),
   })  : _diceRoller = diceRoller ?? RandomDiceRoller(),
         _soundService = soundService ?? NoopSoundService(),
+        _storageRepository = storageRepository ?? InMemoryGameStorageRepository(),
         _randomIndexPicker = randomIndexPicker ?? Random().nextInt,
         super(initialState ?? defaultLobbyState()) {
     on<LobbyPlayerAdded>(_onLobbyPlayerAdded);
     on<LobbyPlayerRemoved>(_onLobbyPlayerRemoved);
     on<LobbyPlayerUpdated>(_onLobbyPlayerUpdated);
     on<LobbyModeSelected>(_onLobbyModeSelected);
+    on<LobbySettingsUpdated>(_onLobbySettingsUpdated);
+    on<GameSavedCheckRequested>(_onSavedCheckRequested);
+    on<GameResumed>(_onGameResumed);
     on<GameAiStepRequested>(_onAiStepRequested);
     on<GameStarted>(_onGameStarted);
     on<GameReturnedToLobby>(_onReturnedToLobby);
@@ -49,6 +56,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
   final DiceRoller _diceRoller;
   final SoundService _soundService;
+  final GameStorageRepository _storageRepository;
   final int Function(int max) _randomIndexPicker;
   final Duration aiTurnDelay;
   Timer? _aiTimer;
@@ -65,6 +73,13 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     super.onChange(change);
     _aiTimer?.cancel();
     final next = change.nextState;
+
+    if (next.phase == GamePhase.playing && next.players.isNotEmpty) {
+      unawaited(_storageRepository.saveGame(next));
+    } else if (next.phase == GamePhase.gameOver) {
+      unawaited(_storageRepository.clearGame());
+    }
+
     if (next.phase != GamePhase.playing ||
         next.players.isEmpty ||
         !next.activePlayer.isBot ||
@@ -86,6 +101,47 @@ class GameBloc extends Bloc<GameEvent, GameState> {
 
   void _playSound(SoundEffect effect) {
     unawaited(_soundService.play(effect));
+  }
+
+  void _onLobbySettingsUpdated(
+    LobbySettingsUpdated event,
+    Emitter<GameState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        isHardMode202: event.isHardMode202,
+        practiceStatementMode: event.practiceStatementMode,
+      ),
+    );
+  }
+
+  Future<void> _onSavedCheckRequested(
+    GameSavedCheckRequested event,
+    Emitter<GameState> emit,
+  ) async {
+    final saved = await _storageRepository.loadGame();
+    emit(
+      state.copyWith(
+        hasSavedGame:
+            saved != null &&
+            saved.phase == GamePhase.playing &&
+            saved.players.isNotEmpty,
+      ),
+    );
+  }
+
+  Future<void> _onGameResumed(
+    GameResumed event,
+    Emitter<GameState> emit,
+  ) async {
+    final saved = await _storageRepository.loadGame();
+    if (saved == null ||
+        saved.phase != GamePhase.playing ||
+        saved.players.isEmpty) {
+      emit(state.copyWith(hasSavedGame: false));
+      return;
+    }
+    emit(saved.copyWith(hasSavedGame: false));
   }
 
   static GameState defaultLobbyState() {
@@ -277,12 +333,15 @@ class GameBloc extends Bloc<GameEvent, GameState> {
         players: players,
         activePlayerIndex: 0,
         turnNumber: 1,
+        isHardMode202: state.isHardMode202,
+        practiceStatementMode: state.practiceStatementMode,
       ),
     );
   }
 
   void _onReturnedToLobby(GameReturnedToLobby event, Emitter<GameState> emit) {
     _aiTimer?.cancel();
+    unawaited(_storageRepository.clearGame());
     emit(
       GameState(
         phase: GamePhase.lobby,
@@ -290,6 +349,9 @@ class GameBloc extends Bloc<GameEvent, GameState> {
         players: const <Player>[],
         activePlayerIndex: 0,
         turnNumber: 1,
+        isHardMode202: state.isHardMode202,
+        practiceStatementMode: state.practiceStatementMode,
+        hasSavedGame: false,
       ),
     );
   }
@@ -594,6 +656,11 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       assetInstanceId: 'asset_$_assetCounter',
       loanAmount: loanAmount,
     );
+    if (!state.practiceStatementMode) {
+      _playSound(SoundEffect.buyAsset);
+      _emitWithEscapeOrClear(emit, projected);
+      return;
+    }
     emit(
       state.copyWith(
         pendingAction: BookkeepingPending(
@@ -618,6 +685,11 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       asset: event.asset,
       card: pending.card,
     );
+    if (!state.practiceStatementMode) {
+      _playSound(SoundEffect.buyAsset);
+      _emitWithEscapeOrClear(emit, projected);
+      return;
+    }
     emit(
       state.copyWith(
         pendingAction: BookkeepingPending(
@@ -671,15 +743,31 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       case BookkeepingPending():
         if (!pending.isVerified) return;
         player = pending.projectedPlayer;
-        _playSound(SoundEffect.buyAsset);
+        _playSound(
+          pending.doodadCard != null ? SoundEffect.doodad : SoundEffect.buyAsset,
+        );
         _emitWithEscapeOrClear(emit, player);
 
       case DoodadPending():
-        player = GameCalculator.payMandatoryExpense(player, pending.card.cost);
+        final projected =
+            GameCalculator.payMandatoryExpense(player, pending.card.cost);
+        if (state.practiceStatementMode && !player.isBot) {
+          emit(
+            state.copyWith(
+              pendingAction: BookkeepingPending(
+                beforePlayer: player,
+                projectedPlayer: projected,
+                doodadCard: pending.card,
+                loanAmount: pending.requiredLoan,
+              ),
+            ),
+          );
+          return;
+        }
         _playSound(SoundEffect.doodad);
         emit(
           state.copyWith(
-            players: _replacePlayer(state.players, player),
+            players: _replacePlayer(state.players, projected),
             pendingAction: null,
           ),
         );
@@ -713,7 +801,10 @@ class GameBloc extends Bloc<GameEvent, GameState> {
       case FastTrackBusinessPending():
         if (player.cashOnHand < pending.card.cost) return;
         player = GameCalculator.buyFastTrackBusiness(player, pending.card);
-        if (GameCalculator.hasPlayerWon(player)) {
+        if (GameCalculator.hasPlayerWon(
+          player,
+          isHardMode202: state.isHardMode202,
+        )) {
           _playSound(SoundEffect.victory);
           emit(
             state.copyWith(
@@ -721,7 +812,9 @@ class GameBloc extends Bloc<GameEvent, GameState> {
               pendingAction: null,
               phase: GamePhase.gameOver,
               winnerId: player.id,
-              winReason: WinReason.cashFlowTarget,
+              winReason: state.isHardMode202
+                  ? WinReason.hardModeComplete
+                  : WinReason.cashFlowTarget,
             ),
           );
           return;
@@ -735,19 +828,39 @@ class GameBloc extends Bloc<GameEvent, GameState> {
         );
 
       case FastTrackDreamPending():
-        if (pending.isOwnDream && player.cashOnHand >= pending.dream.cost) {
-          player = player.copyWith(
-            cashOnHand: player.cashOnHand - pending.dream.cost,
-            boughtDream: true,
+        final canBuyThisDream =
+            (pending.isOwnDream || state.isHardMode202) &&
+            player.cashOnHand >= pending.dream.cost &&
+            !player.boughtDreamIds.contains(pending.dream.id);
+        if (canBuyThisDream) {
+          player = GameCalculator.buyFastTrackDream(
+            player: player,
+            dreamId: pending.dream.id,
+            dreamCost: pending.dream.cost,
           );
-          _playSound(SoundEffect.victory);
+          if (GameCalculator.hasPlayerWon(
+            player,
+            isHardMode202: state.isHardMode202,
+          )) {
+            _playSound(SoundEffect.victory);
+            emit(
+              state.copyWith(
+                players: _replacePlayer(state.players, player),
+                pendingAction: null,
+                phase: GamePhase.gameOver,
+                winnerId: player.id,
+                winReason: state.isHardMode202
+                    ? WinReason.hardModeComplete
+                    : WinReason.dreamPurchased,
+              ),
+            );
+            return;
+          }
+          _playSound(SoundEffect.buyAsset);
           emit(
             state.copyWith(
               players: _replacePlayer(state.players, player),
               pendingAction: null,
-              phase: GamePhase.gameOver,
-              winnerId: player.id,
-              winReason: WinReason.dreamPurchased,
             ),
           );
           return;
@@ -803,6 +916,7 @@ class GameBloc extends Bloc<GameEvent, GameState> {
     final pending = state.pendingAction;
     if (pending == null) return;
     if (pending is DoodadPending ||
+        (pending is BookkeepingPending && pending.doodadCard != null) ||
         pending is BabyPending ||
         pending is DownsizedPending ||
         pending is FastTrackSetbackPending ||

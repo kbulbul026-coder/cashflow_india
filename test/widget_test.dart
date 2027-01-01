@@ -1,20 +1,31 @@
 import 'package:cashflow_india/core/audio/sound_service.dart';
+import 'package:cashflow_india/features/game/data/repositories/local_game_storage_repository.dart';
 import 'package:cashflow_india/features/game/presentation/widgets/animated_board_view.dart';
+import 'package:cashflow_india/features/tracker/data/repositories/local_transaction_repository.dart';
+import 'package:cashflow_india/features/tracker/presentation/widgets/tracker_charts.dart';
 import 'package:cashflow_india/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+CashflowIndiaApp _testApp({SoundService? soundService}) {
+  return CashflowIndiaApp(
+    soundService: soundService ?? NoopSoundService(),
+    gameStorageRepository: InMemoryGameStorageRepository(),
+    transactionRepository: InMemoryTransactionRepository(),
+  );
+}
+
 void main() {
-  testWidgets('lobby toggles EN/HI, selects Solo mode, and launches game', (
+  testWidgets('lobby toggles EN/HI, 202/Practice toggles, Solo mode, and launches game', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      CashflowIndiaApp(soundService: NoopSoundService()),
-    );
+    await tester.pumpWidget(_testApp());
     await tester.pumpAndSettle();
 
     expect(find.text('Cashflow India'), findsOneWidget);
     expect(find.text('Pass & Play Lobby'), findsOneWidget);
+    expect(find.byKey(const Key('hard_mode_202_toggle')), findsOneWidget);
+    expect(find.byKey(const Key('practice_mode_toggle')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('language_toggle_button')));
     await tester.pumpAndSettle();
@@ -28,6 +39,8 @@ void main() {
     await tester.tap(find.text('1 Player (Solo)'));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.byKey(const Key('profession_dropdown_0')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('Total Expenses:'), findsOneWidget);
     await tester.tap(find.byKey(const Key('profession_dropdown_0')));
     await tester.pumpAndSettle();
@@ -49,11 +62,46 @@ void main() {
     expect(find.byKey(const Key('sound_toggle_button')), findsOneWidget);
   });
 
+  testWidgets('Daily Tracker tab adds transaction and updates charts', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_testApp());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('nav_tracker_tab')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daily Finance Tracker'), findsOneWidget);
+    expect(find.byType(TrackerChartsCard), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('add_transaction_fab')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const Key('tx_title_input')),
+      'Dividend Payout',
+    );
+    await tester.enterText(find.byKey(const Key('tx_amount_input')), '5000');
+    await tester.tap(find.byKey(const Key('tx_save_button')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Dividend Payout'),
+      250,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('daily_tracker_list')),
+        matching: find.byType(Scrollable),
+      ).first,
+    );
+    expect(find.text('Dividend Payout'), findsOneWidget);
+    expect(find.text('₹5,000'), findsWidgets);
+  });
+
   testWidgets(
     'vs AI shows AI badge, mute toggle works, and AppBar Statement is always clickable',
     (tester) async {
       final sound = NoopSoundService();
-      await tester.pumpWidget(CashflowIndiaApp(soundService: sound));
+      await tester.pumpWidget(_testApp(soundService: sound));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('vs AI'));
@@ -63,16 +111,13 @@ void main() {
       await tester.tap(find.byKey(const Key('start_game_button')));
       await tester.pumpAndSettle();
 
-      // AI badge visible on player chip
       expect(find.textContaining('(AI)'), findsOneWidget);
 
-      // Mute toggle flips SoundService mute state
       expect(sound.isMuted, isFalse);
       await tester.tap(find.byKey(const Key('sound_toggle_button')));
       await tester.pumpAndSettle();
       expect(sound.isMuted, isTrue);
 
-      // AppBar Statement button opens FinancialStatementSheet cleanly
       await tester.tap(find.byKey(const Key('app_bar_statement_button')));
       await tester.pumpAndSettle();
       expect(find.text('Income Statement'), findsOneWidget);
@@ -88,9 +133,7 @@ void main() {
   testWidgets(
     'players icon opens status dialog and confirms before starting new game',
     (tester) async {
-      await tester.pumpWidget(
-        CashflowIndiaApp(soundService: NoopSoundService()),
-      );
+      await tester.pumpWidget(_testApp());
       await tester.pumpAndSettle();
 
       await tester.ensureVisible(find.byKey(const Key('start_game_button')));

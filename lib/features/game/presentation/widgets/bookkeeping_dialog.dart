@@ -51,6 +51,7 @@ class _BookkeepingDialogState extends State<BookkeepingDialog> {
     final after = pending.projectedPlayer;
     final titleKey = pending.dealCard?.titleKey ??
         pending.marketCard?.titleKey ??
+        pending.doodadCard?.titleKey ??
         '';
 
     return AlertDialog(
@@ -147,10 +148,11 @@ class _BookkeepingDialogState extends State<BookkeepingDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: widget.onCancel,
-          child: Text(l10n.passDeal),
-        ),
+        if (pending.doodadCard == null)
+          TextButton(
+            onPressed: widget.onCancel,
+            child: Text(l10n.passDeal),
+          ),
         FilledButton(
           key: const Key('bookkeeping_confirm_button'),
           onPressed: pending.isVerified ? widget.onConfirm : null,

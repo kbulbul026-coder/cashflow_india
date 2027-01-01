@@ -117,4 +117,36 @@ class FinancialStatement {
         bankLoanPrincipal,
         totalExpensesOverride,
       );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'salary': salary,
+        'passiveIncome': passiveIncome,
+        'taxes': taxes,
+        'homeLoanEmi': homeLoanEmi,
+        'carLoanEmi': carLoanEmi,
+        'educationLoanEmi': educationLoanEmi,
+        'creditCardEmi': creditCardEmi,
+        'otherExpenses': otherExpenses,
+        'perChildExpense': perChildExpense,
+        'childCount': childCount,
+        'bankLoanPrincipal': bankLoanPrincipal,
+        'totalExpensesOverride': totalExpensesOverride,
+      };
+
+  factory FinancialStatement.fromJson(Map<String, dynamic> json) {
+    return FinancialStatement(
+      salary: (json['salary'] as num).toInt(),
+      passiveIncome: (json['passiveIncome'] as num).toInt(),
+      taxes: (json['taxes'] as num?)?.toInt() ?? 0,
+      homeLoanEmi: (json['homeLoanEmi'] as num?)?.toInt() ?? 0,
+      carLoanEmi: (json['carLoanEmi'] as num?)?.toInt() ?? 0,
+      educationLoanEmi: (json['educationLoanEmi'] as num?)?.toInt() ?? 0,
+      creditCardEmi: (json['creditCardEmi'] as num?)?.toInt() ?? 0,
+      otherExpenses: (json['otherExpenses'] as num?)?.toInt() ?? 0,
+      perChildExpense: (json['perChildExpense'] as num?)?.toInt() ?? 0,
+      childCount: (json['childCount'] as num?)?.toInt() ?? 0,
+      bankLoanPrincipal: (json['bankLoanPrincipal'] as num?)?.toInt() ?? 0,
+      totalExpensesOverride: (json['totalExpensesOverride'] as num?)?.toInt(),
+    );
+  }
 }

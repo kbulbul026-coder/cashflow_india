@@ -8,7 +8,7 @@ import '../../domain/entities/player.dart';
 
 enum GamePhase { lobby, playing, gameOver }
 
-enum WinReason { dreamPurchased, cashFlowTarget }
+enum WinReason { dreamPurchased, cashFlowTarget, hardModeComplete }
 
 class LobbyPlayerDraft {
   const LobbyPlayerDraft({
@@ -57,6 +57,24 @@ class LobbyPlayerDraft {
   @override
   int get hashCode =>
       Object.hash(name, colorValue, professionId, dreamId, isBot);
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'name': name,
+        'colorValue': colorValue,
+        'professionId': professionId,
+        'dreamId': dreamId,
+        'isBot': isBot,
+      };
+
+  factory LobbyPlayerDraft.fromJson(Map<String, dynamic> json) {
+    return LobbyPlayerDraft(
+      name: json['name'] as String,
+      colorValue: (json['colorValue'] as num).toInt(),
+      professionId: json['professionId'] as String,
+      dreamId: json['dreamId'] as String,
+      isBot: json['isBot'] as bool? ?? false,
+    );
+  }
 }
 
 sealed class PendingAction {
@@ -94,6 +112,7 @@ final class BookkeepingPending extends PendingAction {
     this.dealCard,
     this.marketCard,
     this.soldAsset,
+    this.doodadCard,
     this.loanAmount = 0,
     this.isVerified = false,
     this.showError = false,
@@ -105,6 +124,7 @@ final class BookkeepingPending extends PendingAction {
   final DealCard? dealCard;
   final MarketCard? marketCard;
   final OwnedAsset? soldAsset;
+  final DoodadCard? doodadCard;
   final int loanAmount;
   final bool isVerified;
   final bool showError;
@@ -121,6 +141,7 @@ final class BookkeepingPending extends PendingAction {
       dealCard: dealCard,
       marketCard: marketCard,
       soldAsset: soldAsset,
+      doodadCard: doodadCard,
       loanAmount: loanAmount,
       isVerified: isVerified ?? this.isVerified,
       showError: showError ?? this.showError,
@@ -219,6 +240,9 @@ class GameState {
     this.lastMoveSteps = 0,
     this.winnerId,
     this.winReason,
+    this.isHardMode202 = false,
+    this.practiceStatementMode = true,
+    this.hasSavedGame = false,
   });
 
   final GamePhase phase;
@@ -236,6 +260,9 @@ class GameState {
   final int lastMoveSteps;
   final String? winnerId;
   final WinReason? winReason;
+  final bool isHardMode202;
+  final bool practiceStatementMode;
+  final bool hasSavedGame;
 
   Player get activePlayer => players[activePlayerIndex];
 
@@ -265,6 +292,9 @@ class GameState {
     int? lastMoveSteps,
     String? winnerId,
     WinReason? winReason,
+    bool? isHardMode202,
+    bool? practiceStatementMode,
+    bool? hasSavedGame,
   }) {
     return GameState(
       phase: phase ?? this.phase,
@@ -286,6 +316,10 @@ class GameState {
       lastMoveSteps: lastMoveSteps ?? this.lastMoveSteps,
       winnerId: winnerId ?? this.winnerId,
       winReason: winReason ?? this.winReason,
+      isHardMode202: isHardMode202 ?? this.isHardMode202,
+      practiceStatementMode:
+          practiceStatementMode ?? this.practiceStatementMode,
+      hasSavedGame: hasSavedGame ?? this.hasSavedGame,
     );
   }
 
@@ -307,7 +341,10 @@ class GameState {
         other.lastMoveFromPosition == lastMoveFromPosition &&
         other.lastMoveSteps == lastMoveSteps &&
         other.winnerId == winnerId &&
-        other.winReason == winReason;
+        other.winReason == winReason &&
+        other.isHardMode202 == isHardMode202 &&
+        other.practiceStatementMode == practiceStatementMode &&
+        other.hasSavedGame == hasSavedGame;
   }
 
   @override
@@ -327,5 +364,56 @@ class GameState {
         lastMoveSteps,
         winnerId,
         winReason,
+        isHardMode202,
+        practiceStatementMode,
+        hasSavedGame,
       );
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'phase': phase.name,
+        'lobbyDrafts': lobbyDrafts.map((d) => d.toJson()).toList(growable: false),
+        'players': players.map((p) => p.toJson()).toList(growable: false),
+        'activePlayerIndex': activePlayerIndex,
+        'turnNumber': turnNumber,
+        'hasRolledThisTurn': hasRolledThisTurn,
+        'lastDiceValues': lastDiceValues,
+        'winnerId': winnerId,
+        'winReason': winReason?.name,
+        'isHardMode202': isHardMode202,
+        'practiceStatementMode': practiceStatementMode,
+      };
+
+  factory GameState.fromJson(Map<String, dynamic> json) {
+    final draftsJson =
+        (json['lobbyDrafts'] as List<dynamic>? ?? const <dynamic>[]);
+    final playersJson = (json['players'] as List<dynamic>? ?? const <dynamic>[]);
+    final diceJson =
+        (json['lastDiceValues'] as List<dynamic>? ?? const <dynamic>[]);
+    final winReasonName = json['winReason'] as String?;
+    return GameState(
+      phase: GamePhase.values.firstWhere(
+        (p) => p.name == json['phase'],
+        orElse: () => GamePhase.lobby,
+      ),
+      lobbyDrafts: draftsJson
+          .map((e) => LobbyPlayerDraft.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false),
+      players: playersJson
+          .map((e) => Player.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false),
+      activePlayerIndex: (json['activePlayerIndex'] as num?)?.toInt() ?? 0,
+      turnNumber: (json['turnNumber'] as num?)?.toInt() ?? 1,
+      hasRolledThisTurn: json['hasRolledThisTurn'] as bool? ?? false,
+      lastDiceValues: diceJson.map((e) => (e as num).toInt()).toList(),
+      winnerId: json['winnerId'] as String?,
+      winReason: winReasonName == null
+          ? null
+          : WinReason.values.firstWhere(
+              (r) => r.name == winReasonName,
+              orElse: () => WinReason.cashFlowTarget,
+            ),
+      isHardMode202: json['isHardMode202'] as bool? ?? false,
+      practiceStatementMode: json['practiceStatementMode'] as bool? ?? true,
+    );
+  }
 }

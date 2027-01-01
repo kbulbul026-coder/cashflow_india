@@ -237,6 +237,23 @@ class GameCalculator {
     };
   }
 
+  static Player buyFastTrackDream({
+    required Player player,
+    required String dreamId,
+    required int dreamCost,
+  }) {
+    if (player.cashOnHand < dreamCost ||
+        player.boughtDreamIds.contains(dreamId)) {
+      return player;
+    }
+    final updatedDreamIds = <String>[...player.boughtDreamIds, dreamId];
+    return player.copyWith(
+      cashOnHand: player.cashOnHand - dreamCost,
+      boughtDream: player.boughtDream || dreamId == player.dreamId,
+      boughtDreamIds: updatedDreamIds,
+    );
+  }
+
   static bool verifyBookkeepingCashFlow({
     required Player projectedPlayer,
     required int enteredMonthlyCashFlow,
@@ -244,8 +261,14 @@ class GameCalculator {
     return projectedPlayer.statement.monthlyCashFlow == enteredMonthlyCashFlow;
   }
 
-  static bool hasPlayerWon(Player player) {
-    return player.boughtDream ||
+  static bool hasPlayerWon(Player player, {bool isHardMode202 = false}) {
+    final hasCashFlowTarget =
         player.fastTrackAddedCashFlow >= fastTrackWinCashFlowTarget;
+    if (!isHardMode202) {
+      return player.boughtDream || hasCashFlowTarget;
+    }
+    final hasDreamRequirement =
+        player.boughtDream || player.otherDreamsBoughtCount >= 2;
+    return hasCashFlowTarget && hasDreamRequirement;
   }
 }
